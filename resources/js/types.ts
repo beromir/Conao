@@ -1,5 +1,12 @@
 import { Model } from '@/enums';
 
+export interface Workspace {
+    id: number;
+    title: string;
+    taskListsCount: number;
+    tasksCount: number;
+}
+
 export interface Task {
     id: number;
     type: Model;

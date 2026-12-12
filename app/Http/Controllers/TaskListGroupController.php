@@ -5,76 +5,88 @@ namespace App\Http\Controllers;
 use App\Http\Requests\StoreTaskListGroupRequest;
 use App\Http\Requests\UpdateTaskListGroupRequest;
 use App\Models\Task;
+use App\Models\TaskList;
 use App\Models\TaskListGroup;
+use App\Support\WorkspaceContext;
+use Illuminate\Support\Facades\Gate;
+use Illuminate\Validation\ValidationException;
 
 class TaskListGroupController extends Controller
 {
-    /**
-     * Display a listing of the resource.
-     */
+    public function __construct(
+        private WorkspaceContext $workspaceContext,
+    ) {}
+
     public function index()
     {
         //
     }
 
-    /**
-     * Show the form for creating a new resource.
-     */
     public function create()
     {
         //
     }
 
-    /**
-     * Store a newly created resource in storage.
-     */
     public function store(StoreTaskListGroupRequest $request)
     {
         $validated = $request->validated();
+        $workspace = $this->workspaceContext->resolve($request);
+
+        $taskList = TaskList::forWorkspace($workspace)->find($validated['taskListId']);
+
+        if (! $taskList) {
+            throw ValidationException::withMessages([
+                'taskListId' => 'The selected list does not belong to this workspace.',
+            ]);
+        }
+
+        Gate::authorize('update', $taskList);
 
         $taskListGroup = TaskListGroup::make();
 
         $taskListGroup->title = $validated['title'];
-        $taskListGroup->user_id = auth()->id();
-        $taskListGroup->task_list_id = $validated['taskListId'];
+        $taskListGroup->user_id = $workspace->user_id;
+        $taskListGroup->workspace_id = $workspace->id;
+        $taskListGroup->task_list_id = $taskList->id;
 
         $taskListGroup->save();
     }
 
-    /**
-     * Display the specified resource.
-     */
     public function show(TaskListGroup $taskListGroup)
     {
         //
     }
 
-    /**
-     * Show the form for editing the specified resource.
-     */
     public function edit(TaskListGroup $taskListGroup)
     {
         //
     }
 
-    /**
-     * Update the specified resource in storage.
-     */
     public function update(UpdateTaskListGroupRequest $request, TaskListGroup $taskListGroup)
     {
+        Gate::authorize('update', $taskListGroup);
+
         $validated = $request->validated();
 
+        $taskList = TaskList::where('workspace_id', $taskListGroup->workspace_id)
+            ->find($validated['taskListId']);
+
+        if (! $taskList) {
+            throw ValidationException::withMessages([
+                'taskListId' => 'The selected list does not belong to this workspace.',
+            ]);
+        }
+
         $taskListGroup->title = $validated['title'];
-        $taskListGroup->task_list_id = $validated['taskListId'];
+        $taskListGroup->task_list_id = $taskList->id;
 
         $taskListGroup->save();
     }
 
-    /**
-     * Remove the specified resource from storage.
-     */
     public function destroy(TaskListGroup $taskListGroup)
     {
+        Gate::authorize('delete', $taskListGroup);
+
         $taskList = $taskListGroup->taskList;
 
         /** @var Task $task */
@@ -85,28 +97,5 @@ class TaskListGroupController extends Controller
         }
 
         $taskListGroup->delete();
-    }
-
-    public function move(MoveSectionRequest $request)
-    {
-        $validated = $request->validated();
-
-        $section = Section::find($validated['id']);
-
-        $parentListId = $validated['parentListId'];
-        $parentListType = $validated['parentListType'];
-
-        $list = $parentListType::find($parentListId);
-
-        $section->parentList()->associate($list);
-
-        $section->save();
-
-        $listType = match ($parentListType) {
-            Group::class => 'groups',
-            Project::class => 'projects',
-        };
-
-        return to_route("$listType.show", $parentListId);
     }
 }

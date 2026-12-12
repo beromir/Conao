@@ -1,6 +1,6 @@
 /// <reference types="vite/client" />
 
-import type { Task, TaskList, TaskListGroup } from '@/types';
+import type { Task, TaskList, TaskListGroup, Workspace } from '@/types';
 import { route as routeFn } from 'ziggy-js';
 
 declare global {
@@ -21,6 +21,8 @@ declare module 'svelte/elements' {
         'ontaskListGroups.create'?: (event: CustomEvent<number>) => void;
         'ontaskListGroups.edit'?: (event: CustomEvent<TaskListGroup>) => void;
         'ontaskLists.select'?: (event: CustomEvent<object>) => void;
+        'onworkspaces.create'?: (event: CustomEvent) => void;
+        'onworkspaces.edit'?: (event: CustomEvent<Workspace>) => void;
     }
 }
 

@@ -11,7 +11,7 @@
     import Sidebar from '@/components/solior/Sidebar.svelte';
     import Plus from '@/icons/16/solid/Plus.svelte';
     import SidebarSection from '@/components/solior/SidebarSection.svelte';
-    import type { TaskList, Theme } from '@/types';
+    import type { TaskList, Theme, Workspace } from '@/types';
     import Button from '@/components/solior/Button.svelte';
     import Dropdown from '@/components/solior/Dropdown.svelte';
     import DropdownItem from '@/components/solior/DropdownItem.svelte';
@@ -20,13 +20,19 @@
     import Moon from '@/icons/16/solid/Moon.svelte';
     import ComputerDesktop from '@/icons/16/solid/ComputerDesktop.svelte';
     import Check from '@/icons/16/solid/Check.svelte';
+    import ChevronUpDown from '@/icons/16/solid/ChevronUpDown.svelte';
+    import PencilSquare from '@/icons/16/solid/PencilSquare.svelte';
+    import Square2Stack from '@/icons/20/solid/Square2Stack.svelte';
     import { getTheme, applyTheme } from '@/utils/localSettings';
     import DropdownDivider from '@/components/solior/DropdownDivider.svelte';
     import ArrowRightStartOnRectangle from '@/icons/16/solid/ArrowRightStartOnRectangle.svelte';
+    import SidebarHeader from '@/components/solior/SidebarHeader.svelte';
     import SidebarFooter from '@/components/solior/SidebarFooter.svelte';
     import SidebarBody from '@/components/solior/SidebarBody.svelte';
 
     let taskLists: TaskList[] = $derived(page.props.taskLists);
+    let currentWorkspace: Workspace | null = $derived((page.props.currentWorkspace as Workspace | null) ?? null);
+    let workspaces: Workspace[] = $derived((page.props.workspaces as Workspace[] | undefined) ?? []);
 
     let theme: Theme = $state(getTheme());
 
@@ -37,6 +43,15 @@
         applyTheme(value);
     }
 
+    function handleSwitchWorkspace(workspaceId: number) {
+        if (!currentWorkspace || workspaceId === currentWorkspace.id) {
+            return;
+        }
+
+        router.flushAll();
+        router.post(route('workspaces.switch', workspaceId));
+    }
+
     function handleLogout() {
         router.flushAll();
 
@@ -45,6 +60,38 @@
 </script>
 
 <Sidebar>
+    {#if currentWorkspace}
+        <SidebarHeader>
+            <SidebarSection>
+                <SidebarItem popovertarget={`${uniqueId}-workspaces`} class="w-full">
+                    <Square2Stack class="shrink-0" />
+                    <span class="truncate font-semibold">{currentWorkspace.title}</span>
+                    <ChevronUpDown class="ml-auto size-4 shrink-0" />
+                </SidebarItem>
+
+                <Dropdown id={`${uniqueId}-workspaces`} position="bottom-start" fullWidth>
+                    {#each workspaces as workspace (workspace.id)}
+                        <DropdownItem onclick={() => handleSwitchWorkspace(workspace.id)}>
+                            <span class="truncate">{workspace.title}</span>
+                            {#if workspace.id === currentWorkspace.id}
+                                <Check class="ml-auto shrink-0" />
+                            {/if}
+                        </DropdownItem>
+                    {/each}
+
+                    <DropdownDivider />
+
+                    <DropdownItem onclick={() => dispatchCustomEvent('workspaces.create')}>
+                        <Plus /> New Workspace
+                    </DropdownItem>
+                    <DropdownItem onclick={() => dispatchCustomEvent('workspaces.edit', currentWorkspace)}>
+                        <PencilSquare /> Edit Workspace
+                    </DropdownItem>
+                </Dropdown>
+            </SidebarSection>
+        </SidebarHeader>
+    {/if}
+
     <SidebarBody>
         <SidebarSection>
             <SidebarItem href={route('inbox')} current={route('inbox').includes(page.url)}>

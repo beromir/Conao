@@ -2,108 +2,142 @@
 
 namespace App\Http\Controllers;
 
+use App\Http\Middleware\HandleInertiaRequests;
 use App\Http\Requests\MergeTaskListsRequest;
 use App\Http\Requests\StoreTaskListRequest;
 use App\Http\Requests\UpdateTaskListRequest;
 use App\Models\Task;
 use App\Models\TaskList;
 use App\Models\TaskListGroup;
+use App\Support\WorkspaceContext;
+use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Gate;
 use Illuminate\Support\Facades\Redirect;
+use Illuminate\Validation\ValidationException;
 use Inertia\Inertia;
 
 class TaskListController extends Controller
 {
-    /**
-     * Display a listing of the resource.
-     */
+    public function __construct(
+        private WorkspaceContext $workspaceContext,
+    ) {}
+
     public function index()
     {
         //
     }
 
-    /**
-     * Show the form for creating a new resource.
-     */
     public function create()
     {
         //
     }
 
-    /**
-     * Store a newly created resource in storage.
-     */
     public function store(StoreTaskListRequest $request)
     {
         $validated = $request->validated();
+        $workspace = $this->workspaceContext->resolve($request);
+
+        $parentTaskListId = $validated['parentTaskListId'] ?? null;
+
+        if ($parentTaskListId !== null) {
+            $parentExists = TaskList::forWorkspace($workspace)
+                ->whereKey($parentTaskListId)
+                ->exists();
+
+            if (! $parentExists) {
+                throw ValidationException::withMessages([
+                    'parentTaskListId' => 'The selected parent list does not belong to this workspace.',
+                ]);
+            }
+        }
 
         $taskList = new TaskList;
 
         $taskList->title = $validated['title'];
-        $taskList->user_id = auth()->id();
-        $taskList->parent_task_list_id = $validated['parentTaskListId'];
+        $taskList->user_id = $workspace->user_id;
+        $taskList->workspace_id = $workspace->id;
+        $taskList->parent_task_list_id = $parentTaskListId;
 
         $taskList->save();
 
         return Redirect::route('taskLists.show', $taskList);
     }
 
-    /**
-     * Display the specified resource.
-     */
-    public function show(TaskList $taskList)
+    public function show(Request $request, TaskList $taskList)
     {
+        Gate::authorize('view', $taskList);
+
+        if ($this->workspaceContext->resolve($request)?->id !== $taskList->workspace_id) {
+            $workspace = $taskList->workspace;
+            $this->workspaceContext->set($request, $workspace);
+
+            if ($request->header('X-Inertia')) {
+                return Inertia::location($request->fullUrl());
+            }
+
+            Inertia::share('taskLists', HandleInertiaRequests::taskListsOnceProp($workspace, fresh: true));
+        }
+
         return Inertia::render('taskLists/Show', [
             'taskList' => $taskList->getData(),
             'tasks' => $taskList->tasks()
                 ->orderBy('created_at', 'desc')
-                ->where('user_id', auth()->id())
+                ->where('workspace_id', $taskList->workspace_id)
                 ->get()
                 ->transform(fn (Task $task) => $task->getData()),
             'taskListGroups' => $taskList->taskListGroups()
                 ->orderBy('title')
-                ->where('user_id', auth()->id())
+                ->where('workspace_id', $taskList->workspace_id)
                 ->get()
                 ->transform(fn (TaskListGroup $taskListGroup) => $taskListGroup->getData([
                     'tasks' => $taskListGroup->tasks()
                         ->orderBy('created_at', 'desc')
-                        ->where('user_id', auth()->id())
+                        ->where('workspace_id', $taskList->workspace_id)
                         ->get()
                         ->transform(fn (Task $task) => $task->getData()),
                 ])),
         ]);
     }
 
-    /**
-     * Show the form for editing the specified resource.
-     */
     public function edit(TaskList $taskList)
     {
         //
     }
 
-    /**
-     * Update the specified resource in storage.
-     */
     public function update(UpdateTaskListRequest $request, TaskList $taskList)
     {
+        Gate::authorize('update', $taskList);
+
         $validated = $request->validated();
+        $parentTaskListId = $validated['parentTaskListId'] ?? null;
+
+        if ($parentTaskListId !== null) {
+            $parent = TaskList::where('workspace_id', $taskList->workspace_id)
+                ->find($parentTaskListId);
+
+            if (! $parent || $this->createsCycle($taskList, $parent)) {
+                throw ValidationException::withMessages([
+                    'parentTaskListId' => 'The selected parent list is invalid for this workspace.',
+                ]);
+            }
+        }
 
         $taskList->title = $validated['title'];
-        $taskList->parent_task_list_id = $validated['parentTaskListId'];
+        $taskList->parent_task_list_id = $parentTaskListId;
 
         $taskList->save();
     }
 
-    /**
-     * Remove the specified resource from storage.
-     */
     public function destroy(TaskList $taskList)
     {
+        Gate::authorize('delete', $taskList);
+
         foreach ($taskList->tasks as $task) {
             $task->parentList()->dissociate();
             $task->save();
         }
 
+        $taskList->unarchive();
         $taskList->delete();
 
         return Redirect::route('inbox');
@@ -113,38 +147,45 @@ class TaskListController extends Controller
     {
         $validated = $request->validated();
 
-        $sourceTaskListId = $validated['sourceTaskListId'];
-        $targetTaskListId = $validated['targetTaskListId'];
+        $sourceTaskList = TaskList::findOrFail($validated['sourceTaskListId']);
+        $targetTaskList = TaskList::findOrFail($validated['targetTaskListId']);
 
-        $sourceTaskList = TaskList::find($sourceTaskListId);
-        $targetTaskList = TaskList::find($targetTaskListId);
+        Gate::authorize('update', $sourceTaskList);
+        Gate::authorize('update', $targetTaskList);
 
-        if (! $sourceTaskList || ! $targetTaskList) {
-            return back();
+        if ($sourceTaskList->id === $targetTaskList->id || $sourceTaskList->workspace_id !== $targetTaskList->workspace_id) {
+            throw ValidationException::withMessages([
+                'targetTaskListId' => 'Both lists must belong to the same workspace.',
+            ]);
         }
 
-        // Move tasks
-        $tasks = $sourceTaskList->tasks;
-
-        /** @var Task $task */
-        foreach ($tasks as $task) {
+        foreach ($sourceTaskList->tasks as $task) {
             $task->parentList()->associate($targetTaskList);
-
             $task->save();
         }
 
-        //        // Move sections
-        //        $sections = $sourceList->sections;
-        //
-        //        /** @var Section $section */
-        //        foreach ($sections as $section) {
-        //            $section->parentList()->associate($targetList);
-        //
-        //            $section->save();
-        //        }
-
+        $sourceTaskList->unarchive();
         $sourceTaskList->delete();
 
-        return to_route('taskLists.show', $targetTaskListId);
+        return to_route('taskLists.show', $targetTaskList->id);
+    }
+
+    private function createsCycle(TaskList $taskList, TaskList $candidateParent): bool
+    {
+        $visited = [$taskList->id];
+        $cursor = $candidateParent;
+
+        while ($cursor !== null) {
+            if (in_array($cursor->id, $visited, true)) {
+                return true;
+            }
+
+            $visited[] = $cursor->id;
+            $cursor = $cursor->parent_task_list_id
+                ? TaskList::find($cursor->parent_task_list_id)
+                : null;
+        }
+
+        return false;
     }
 }

@@ -7,105 +7,61 @@ use App\Http\Requests\UpdateTaskRequest;
 use App\Models\Task;
 use App\Models\TaskList;
 use App\Models\TaskListGroup;
+use App\Support\WorkspaceContext;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Gate;
 use Illuminate\Validation\Rule;
+use Illuminate\Validation\ValidationException;
 
 class TaskController extends Controller
 {
-    /**
-     * Display a listing of the resource.
-     */
+    public function __construct(
+        private WorkspaceContext $workspaceContext,
+    ) {}
+
     public function index()
     {
         //
     }
 
-    /**
-     * Show the form for creating a new resource.
-     */
     public function create()
     {
         //
     }
 
-    /**
-     * Store a newly created resource in storage.
-     */
     public function store(StoreTaskRequest $request)
     {
         $validated = $request->validated();
+        $workspace = $this->workspaceContext->resolve($request);
 
         $task = Task::make();
+        $task->user_id = $workspace->user_id;
+        $task->workspace_id = $workspace->id;
 
-        $task->title = $validated['title'];
-        $task->user_id = auth()->id();
-        $task->planned_for = $validated['plannedFor'] ?? null;
-        $task->deadline = $validated['deadline'] ?? null;
-        $task->checklist = empty($validated['checklist']) ? null : $validated['checklist'];
-        $task->notes = $validated['notes'] ?? null;
-
-        $parentListId = $validated['parentListId'];
-        $parentListType = $validated['parentListType'];
-
-        if ($parentListId && $parentListType) {
-            $list = $parentListType::find($parentListId);
-
-            $task->parentList()->associate($list);
-        } else {
-            $task->parentList()->dissociate();
-        }
-
-        $task->save();
+        $this->fillAndSave($task, $validated);
     }
 
-    /**
-     * Display the specified resource.
-     */
     public function show(Task $task)
     {
         //
     }
 
-    /**
-     * Show the form for editing the specified resource.
-     */
     public function edit(Task $task)
     {
         //
     }
 
-    /**
-     * Update the specified resource in storage.
-     */
     public function update(UpdateTaskRequest $request, Task $task)
     {
-        $validated = $request->validated();
+        Gate::authorize('update', $task);
 
-        $task->title = $validated['title'];
-        $task->planned_for = $validated['plannedFor'];
-        $task->deadline = $validated['deadline'];
-        $task->checklist = empty($validated['checklist']) ? null : $validated['checklist'];
-        $task->notes = $validated['notes'] ?? null;
-
-        $parentListId = $validated['parentListId'] ?? null;
-        $parentListType = $validated['parentListType'] ?? null;
-
-        if ($parentListId && $parentListType) {
-            $list = $parentListType::find($parentListId);
-
-            $task->parentList()->associate($list);
-        } else {
-            $task->parentList()->dissociate();
-        }
-
-        $task->save();
+        $this->fillAndSave($task, $request->validated());
     }
 
-    /**
-     * Remove the specified resource from storage.
-     */
     public function destroy(Task $task)
     {
+        Gate::authorize('delete', $task);
+
         $task->delete();
     }
 
@@ -116,13 +72,11 @@ class TaskController extends Controller
             'state' => ['required', Rule::in(['open', 'closed'])],
         ]);
 
-        $id = $validated['id'];
-        $state = $validated['state'];
+        $task = Task::findOrFail($validated['id']);
 
-        $task = Task::find($id);
+        Gate::authorize('changeState', $task);
 
-        $task->state = $state;
-
+        $task->state = $validated['state'];
         $task->save();
     }
 
@@ -134,15 +88,60 @@ class TaskController extends Controller
             'targetId' => ['required', 'integer'],
         ]);
 
-        $task = Task::find($validated['id']);
-        $targetList = $validated['targetType']::find($validated['targetId']);
+        $task = Task::findOrFail($validated['id']);
 
-        if (! $task || ! $targetList) {
-            return back();
-        }
+        Gate::authorize('move', $task);
+
+        $targetList = $this->findParentListInWorkspace(
+            $validated['targetType'],
+            $validated['targetId'],
+            $task->workspace_id,
+            'targetId',
+        );
 
         $task->parentList()->associate($targetList);
+        $task->save();
+    }
+
+    /**
+     * @param  array<string, mixed>  $validated
+     */
+    private function fillAndSave(Task $task, array $validated): void
+    {
+        $task->title = $validated['title'];
+        $task->planned_for = $validated['plannedFor'] ?? null;
+        $task->deadline = $validated['deadline'] ?? null;
+        $task->checklist = empty($validated['checklist']) ? null : $validated['checklist'];
+        $task->notes = $validated['notes'] ?? null;
+
+        $parentListId = $validated['parentListId'] ?? null;
+        $parentListType = $validated['parentListType'] ?? null;
+
+        if ($parentListId && $parentListType) {
+            $list = $this->findParentListInWorkspace($parentListType, $parentListId, $task->workspace_id);
+            $task->parentList()->associate($list);
+        } else {
+            $task->parentList()->dissociate();
+        }
 
         $task->save();
+    }
+
+    private function findParentListInWorkspace(
+        string $parentListType,
+        int $parentListId,
+        int $workspaceId,
+        string $errorKey = 'parentListId',
+    ): TaskList|TaskListGroup {
+        /** @var TaskList|TaskListGroup|null $list */
+        $list = $parentListType::where('workspace_id', $workspaceId)->find($parentListId);
+
+        if (! $list) {
+            throw ValidationException::withMessages([
+                $errorKey => 'The selected list does not belong to this workspace.',
+            ]);
+        }
+
+        return $list;
     }
 }

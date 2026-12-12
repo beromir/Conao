@@ -3,17 +3,26 @@
 namespace App\Http\Controllers;
 
 use App\Models\Task;
+use App\Support\WorkspaceContext;
 use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Http\Request;
 use Inertia\Inertia;
 
 class TodayController extends Controller
 {
-    public function index()
+    public function __construct(
+        private WorkspaceContext $workspaceContext,
+    ) {}
+
+    public function index(Request $request)
     {
+        $workspace = $this->workspaceContext->resolve($request);
+
         return Inertia::render('today/Index', [
-            'tasks' => Task::oldest('planned_for')
+            'tasks' => Task::forWorkspace($workspace)
+                ->oldest('planned_for')
                 ->oldest('deadline')
-                ->where('user_id', auth()->id())
+                ->with('parentList')
                 ->where(function (Builder $query) {
                     $query->whereDate('planned_for', '<=', today())
                         ->orWhereDate('deadline', '<=', today());

@@ -6,6 +6,7 @@
     import TaskListDialog from '@/partials/TaskListDialog.svelte';
     import TaskListSelectDialog from '@/partials/TaskListSelectDialog.svelte';
     import TaskListGroupDialog from '@/partials/TaskListGroupDialog.svelte';
+    import WorkspaceDialog from '@/partials/WorkspaceDialog.svelte';
     import DropTarget from '@/components/solior/DropTarget.svelte';
     import { checkDropItemType } from '@/events/moveEvent';
     import { Model } from '@/enums';
@@ -58,3 +59,4 @@
 <TaskListDialog />
 <TaskListGroupDialog />
 <TaskListSelectDialog />
+<WorkspaceDialog />

@@ -1,5 +1,9 @@
 <?php
 
+use App\Models\Task;
+use App\Models\TaskList;
+use App\Models\TaskListGroup;
+use App\Models\Workspace;
 use Tests\TestCase;
 
 /*
@@ -46,4 +50,47 @@ expect()->extend('toBeOne', function () {
 function something()
 {
     // ..
+}
+
+function createTaskListFor(Workspace $workspace, string $title = 'List', ?TaskList $parent = null): TaskList
+{
+    $list = new TaskList;
+    $list->title = $title;
+    $list->user_id = $workspace->user_id;
+    $list->workspace_id = $workspace->id;
+    $list->parent_task_list_id = $parent?->id;
+    $list->save();
+
+    return $list;
+}
+
+function createTaskListGroupFor(TaskList $taskList, string $title = 'Group'): TaskListGroup
+{
+    $group = new TaskListGroup;
+    $group->title = $title;
+    $group->user_id = $taskList->user_id;
+    $group->workspace_id = $taskList->workspace_id;
+    $group->task_list_id = $taskList->id;
+    $group->save();
+
+    return $group;
+}
+
+function createTaskFor(Workspace $workspace, string $title = 'Task', TaskList|TaskListGroup|null $parent = null, array $attributes = []): Task
+{
+    $task = new Task;
+    $task->title = $title;
+    $task->user_id = $workspace->user_id;
+    $task->workspace_id = $workspace->id;
+    $task->state = $attributes['state'] ?? 'open';
+    $task->planned_for = $attributes['planned_for'] ?? null;
+    $task->deadline = $attributes['deadline'] ?? null;
+
+    if ($parent) {
+        $task->parentList()->associate($parent);
+    }
+
+    $task->save();
+
+    return $task;
 }

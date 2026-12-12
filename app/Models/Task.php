@@ -3,7 +3,9 @@
 namespace App\Models;
 
 use App\Helpers\DateHelper;
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\MorphTo;
 
 class Task extends Model
@@ -12,9 +14,24 @@ class Task extends Model
         'checklist' => 'array',
     ];
 
+    public function user(): BelongsTo
+    {
+        return $this->belongsTo(User::class);
+    }
+
+    public function workspace(): BelongsTo
+    {
+        return $this->belongsTo(Workspace::class);
+    }
+
     public function parentList(): MorphTo
     {
         return $this->morphTo();
+    }
+
+    public function scopeForWorkspace(Builder $query, Workspace $workspace): Builder
+    {
+        return $query->where('workspace_id', $workspace->id);
     }
 
     public function getData(array $additionalData = []): array

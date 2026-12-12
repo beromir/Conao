@@ -3,9 +3,12 @@
 namespace App\Http\Middleware;
 
 use App\Models\TaskList;
+use App\Models\Workspace;
+use App\Support\WorkspaceContext;
 use Illuminate\Http\Request;
 use Inertia\Inertia;
 use Inertia\Middleware;
+use Inertia\OnceProp;
 
 class HandleInertiaRequests extends Middleware
 {
@@ -18,6 +21,10 @@ class HandleInertiaRequests extends Middleware
      */
     protected $rootView = 'app';
 
+    public function __construct(
+        private WorkspaceContext $workspaceContext,
+    ) {}
+
     /**
      * Determines the current asset version.
      *
@@ -26,6 +33,23 @@ class HandleInertiaRequests extends Middleware
     public function version(Request $request): ?string
     {
         return parent::version($request);
+    }
+
+    public static function taskListsOnceProp(Workspace $workspace, bool $fresh = false): OnceProp
+    {
+        $prop = Inertia::once(fn () => TaskList::forWorkspace($workspace)
+            ->orderBy('title')
+            ->notArchived()
+            ->withCount('openTasks')
+            ->with(['taskListGroups' => function ($query) {
+                $query->withCount('openTasks');
+            }])
+            ->get()
+            ->transform(fn (TaskList $taskList) => $taskList->getData([
+                'tasksCount' => $taskList->open_tasks_count + $taskList->taskListGroups->sum('open_tasks_count'),
+            ])))->as("taskLists:{$workspace->id}");
+
+        return $fresh ? $prop->fresh() : $prop;
     }
 
     /**
@@ -40,16 +64,37 @@ class HandleInertiaRequests extends Middleware
         $shared = parent::share($request);
         $shared['appName'] = Inertia::once(fn () => config('app.name'));
 
-        if (auth()->hasUser()) {
-            $shared['taskLists'] = Inertia::once(fn () => TaskList::orderBy('title')
-                ->where('user_id', auth()->id())
-                ->notArchived()
-                ->withCount('openTasks')
-                ->with(['taskListGroups' => function ($query) {
-                    $query->withCount('openTasks');
-                }])
+        if ($request->user()) {
+            $workspace = $this->workspaceContext->resolve($request);
+
+            $shared['currentWorkspace'] = function () use ($request) {
+                $current = $this->workspaceContext->resolve($request);
+
+                if (! $current) {
+                    return null;
+                }
+
+                $current->loadCount(['taskLists', 'tasks']);
+
+                return $current->getData([
+                    'taskListsCount' => $current->task_lists_count,
+                    'tasksCount' => $current->tasks_count,
+                ]);
+            };
+
+            $shared['workspaces'] = fn () => $request->user()
+                ->workspaces()
+                ->orderBy('title')
+                ->withCount(['taskLists', 'tasks'])
                 ->get()
-                ->transform(fn (TaskList $taskList) => $taskList->getData(['tasksCount' => $taskList->open_tasks_count + $taskList->taskListGroups->sum('open_tasks_count')])));
+                ->map(fn (Workspace $item) => $item->getData([
+                    'taskListsCount' => $item->task_lists_count,
+                    'tasksCount' => $item->tasks_count,
+                ]));
+
+            if ($workspace) {
+                $shared['taskLists'] = self::taskListsOnceProp($workspace);
+            }
         }
 
         return $shared;

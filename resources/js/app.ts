@@ -15,3 +15,10 @@ createInertiaApp({
 });
 
 initTheme();
+
+// Reload pages restored from browser bfcache so workspace switches cannot leave stale UI behind.
+window.addEventListener('pageshow', (event) => {
+    if (event.persisted) {
+        window.location.reload();
+    }
+});

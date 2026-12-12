@@ -8,6 +8,7 @@ use App\Http\Controllers\TaskListController;
 use App\Http\Controllers\TaskListGroupController;
 use App\Http\Controllers\TodayController;
 use App\Http\Controllers\UpcomingController;
+use App\Http\Controllers\WorkspaceController;
 use Illuminate\Support\Facades\Route;
 
 Route::middleware(['auth', 'verified'])->group(function () {
@@ -20,6 +21,11 @@ Route::middleware(['auth', 'verified'])->group(function () {
     Route::get('/upcoming', [UpcomingController::class, 'index'])->name('upcoming');
     Route::get('/closed-tasks', [ClosedTasksController::class, 'index'])->name('closedTasks');
     Route::get('/archive', [ArchiveController::class, 'index'])->name('archive');
+
+    Route::post('/workspaces', [WorkspaceController::class, 'store'])->name('workspaces.store');
+    Route::patch('/workspaces/{workspace}', [WorkspaceController::class, 'update'])->name('workspaces.update');
+    Route::delete('/workspaces/{workspace}', [WorkspaceController::class, 'destroy'])->name('workspaces.destroy');
+    Route::post('/workspaces/{workspace}/switch', [WorkspaceController::class, 'switch'])->name('workspaces.switch');
 
     Route::patch('/tasks/change-state', [TaskController::class, 'changeState'])->name('tasks.changeState');
     Route::patch('/tasks/move', [TaskController::class, 'move'])->name('tasks.move');

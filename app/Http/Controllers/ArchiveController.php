@@ -4,18 +4,24 @@ namespace App\Http\Controllers;
 
 use App\Http\Requests\ArchiveRequest;
 use App\Models\TaskList;
+use App\Support\WorkspaceContext;
+use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Gate;
 use Inertia\Inertia;
 
 class ArchiveController extends Controller
 {
-    /**
-     * Display a listing of the resource.
-     */
-    public function index()
+    public function __construct(
+        private WorkspaceContext $workspaceContext,
+    ) {}
+
+    public function index(Request $request)
     {
+        $workspace = $this->workspaceContext->resolve($request);
+
         return Inertia::render('archive/Index', [
-            'archivedTaskLists' => TaskList::orderBy('title')
-                ->where('user_id', auth()->id())
+            'archivedTaskLists' => TaskList::forWorkspace($workspace)
+                ->orderBy('title')
                 ->archived()
                 ->get()
                 ->transform(fn (TaskList $taskList) => $taskList->getData()),
@@ -24,15 +30,9 @@ class ArchiveController extends Controller
 
     public function archive(ArchiveRequest $request)
     {
-        $validated = $request->validated();
+        $taskList = TaskList::findOrFail($request->validated('taskListId'));
 
-        $taskListId = $validated['taskListId'];
-
-        $taskList = TaskList::find($taskListId);
-
-        if (! $taskList) {
-            return back();
-        }
+        Gate::authorize('archive', $taskList);
 
         $taskList->markAsArchived();
 
@@ -41,15 +41,9 @@ class ArchiveController extends Controller
 
     public function unarchive(ArchiveRequest $request)
     {
-        $validated = $request->validated();
+        $taskList = TaskList::findOrFail($request->validated('taskListId'));
 
-        $taskListId = $validated['taskListId'];
-
-        $taskList = TaskList::find($taskListId);
-
-        if (! $taskList) {
-            return back();
-        }
+        Gate::authorize('archive', $taskList);
 
         $taskList->unarchive();
 
