@@ -37,6 +37,8 @@
     body {
         background-color: var(--color-neutral-50);
         color: var(--color-black);
+        -webkit-font-smoothing: antialiased;
+        -moz-osx-font-smoothing: grayscale;
 
         @variant dark {
             background-color: var(--color-black);
