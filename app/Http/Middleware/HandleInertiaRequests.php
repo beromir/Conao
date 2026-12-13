@@ -63,6 +63,7 @@ class HandleInertiaRequests extends Middleware
     {
         $shared = parent::share($request);
         $shared['appName'] = Inertia::once(fn () => config('app.name'));
+        $shared['mcpEnabled'] = fn () => (bool) config('conao.mcp.enabled');
 
         if ($request->user()) {
             $workspace = $this->workspaceContext->resolve($request);

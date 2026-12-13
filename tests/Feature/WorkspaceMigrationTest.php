@@ -11,7 +11,8 @@ use Illuminate\Support\Facades\DB;
 uses(DatabaseMigrations::class);
 
 test('workspace migration backfills Personal workspace without losing nested lists, groups, or tasks on SQLite', function () {
-    Artisan::call('migrate:rollback', ['--step' => 1]);
+    Artisan::call('migrate:rollback', ['--path' => 'database/migrations/2026_12_13_110000_create_mcp_oauth_grants_table.php']);
+    Artisan::call('migrate:rollback', ['--path' => 'database/migrations/2026_12_12_161000_create_workspaces_table.php']);
 
     $now = now();
     $userId = DB::table('users')->insertGetId([

@@ -20,12 +20,19 @@ class Workspace extends Model
 
     protected static function booted(): void
     {
-        // Polymorphic archivables have no DB foreign key cascade when a workspace is deleted.
+        // Polymorphic archivables and Passport tokens have no DB foreign key cascade when a workspace is deleted.
         static::deleting(function (Workspace $workspace): void {
             Archive::query()
                 ->where('archivable_type', TaskList::class)
                 ->whereIn('archivable_id', $workspace->taskLists()->select('id'))
                 ->delete();
+
+            $clientIds = McpOAuthGrant::query()
+                ->where('workspace_id', $workspace->id)
+                ->pluck('client_id')
+                ->all();
+
+            McpOAuthGrant::revokeTokensForClients($workspace->user_id, $clientIds);
         });
     }
 

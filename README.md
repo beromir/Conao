@@ -16,6 +16,8 @@ A free, self-hosted task manager. Simple, fast, and works on any device.
 - **Archive** — Done tasks stay out of sight but never lost
 - **Deadlines & Planned Dates** — Set due dates and plan when to work on tasks
 - **Notes** — Add details and context to any task
+- **Workspaces** — Separate personal, work, or side projects cleanly
+- **Optional MCP Server** — Connect AI assistants via OAuth 2.1 with per-workspace read or read/write access
 - **Dark & Light Theme** — Choose the look that suits you
 
 ## Installation
@@ -62,6 +64,14 @@ Copy the generated key and set it as the `APP_KEY` environment variable in your 
 ```bash
 docker compose up -d --force-recreate
 ```
+
+## Optional MCP Support
+
+Conao includes an optional [Model Context Protocol (MCP)](https://modelcontextprotocol.io/) server using OAuth 2.1. It is disabled by default.
+
+To enable it, add `CONAO_MCP_ENABLED=true` to the `environment` list in your `compose.yaml` and recreate the container. OAuth keys are generated automatically inside your mounted `./sqlite` volume on first boot.
+
+Connect any OAuth-capable MCP client to `<APP_URL>/mcp` and choose which workspace and permission level (read-only or read & write) to grant during authorization. Connected clients can be managed and revoked under **Settings → MCP**.
 
 ## License
 
