@@ -55,6 +55,6 @@
 {#snippet footer()}
     <p>
         No account?
-        <Link href={route('register')} class="font-medium text-primary-600 hover:underline">Sign up</Link>
+        <Link href={route('register')} class="font-medium text-neutral-900 hover:underline dark:text-neutral-50">Sign up</Link>
     </p>
 {/snippet}

@@ -60,7 +60,7 @@
     ondragleave={handleDragLeave}
     ondrop={handleDrop}
     {...props}
-    class={join(isDragOver ? 'inset-ring-2 inset-ring-primary-500/80' : '', props.class)}
+    class={join(isDragOver ? 'inset-ring-2 inset-ring-neutral-400 dark:inset-ring-neutral-500' : '', props.class)}
 >
     {@render children?.()}
 </svelte:element>

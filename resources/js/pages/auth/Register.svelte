@@ -59,6 +59,6 @@
 {#snippet footer()}
     <p>
         Already have an account?
-        <Link href={route('login')} class="font-medium text-primary-600 hover:underline">Sign in</Link>
+        <Link href={route('login')} class="font-medium text-neutral-900 hover:underline dark:text-neutral-50">Sign in</Link>
     </p>
 {/snippet}

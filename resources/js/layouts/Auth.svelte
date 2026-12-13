@@ -26,7 +26,7 @@
     <div class="mt-10 sm:mx-auto sm:w-full sm:max-w-[480px]">
         {#if heading}
             <div class="mb-12 flex flex-col items-center gap-6">
-                <Logo class="h-12 w-auto text-primary-500" />
+                <Logo class="h-12 w-auto text-neutral-900 dark:text-neutral-50" />
 
                 <h1 class="text-3xl font-semibold dark:text-white">{heading}</h1>
             </div>
