@@ -97,12 +97,12 @@
             {#if task.deadline}
                 <div
                     class={join(
-                        'flex items-center gap-x-1.5 text-xs',
+                        'flex items-center gap-x-2 text-xs',
                         today >= deadline
                             ? 'text-red-600 dark:text-red-500'
                             : datePlusTwo >= deadline
                               ? 'text-orange-700 dark:text-amber-500'
-                              : 'text-neutral-800 dark:text-neutral-300',
+                              : 'text-neutral-900 dark:text-neutral-50',
                     )}
                 >
                     <Flag class="size-3.5" />
@@ -127,8 +127,8 @@
                 </div>
             {/if}
             <div class="flex items-center">
-                <Checkbox onchange={() => changeState(task)} checked={!isOpen} class={join(markClosed ? 'opacity-60' : '')} />
-                <div class={join('ml-2 dark:text-neutral-50', markClosed ? 'opacity-60' : '')}>
+                <Checkbox onchange={() => changeState(task)} checked={!isOpen} />
+                <div class={join('ml-2', markClosed ? 'text-neutral-500' : '')}>
                     {task.title}
                 </div>
             </div>

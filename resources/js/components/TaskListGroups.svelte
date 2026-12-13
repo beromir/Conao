@@ -7,7 +7,7 @@
     let { taskListGroups, ...props }: { taskListGroups: TaskListGroupType[] } & SvelteHTMLElements['div'] = $props();
 </script>
 
-<div {...props} class={join('grid gap-6 md:grid-cols-2', props.class)}>
+<div {...props} class={join('grid gap-5.5 md:grid-cols-2', props.class)}>
     {#each taskListGroups as taskListGroup (taskListGroup.id)}
         <TaskListGroup {taskListGroup} />
     {/each}

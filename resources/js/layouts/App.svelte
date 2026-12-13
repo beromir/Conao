@@ -28,9 +28,7 @@
 </svelte:head>
 
 <div class="flex min-h-screen">
-    <div
-        class="hidden w-2xs border-r border-neutral-300 bg-neutral-100 shadow-sm md:block dark:border-neutral-800 dark:bg-neutral-950 dark:shadow-none"
-    >
+    <div class="hidden w-2xs border-r border-neutral-300 bg-neutral-100 md:block dark:border-neutral-800 dark:bg-neutral-950">
         <Menu />
     </div>
 

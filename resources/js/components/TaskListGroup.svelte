@@ -32,12 +32,12 @@
     aria-label={taskListGroup.title}
     class="rounded-lg bg-neutral-100/40 p-5 shadow-xs ring ring-neutral-300/40 dark:bg-neutral-800/40 dark:shadow-none dark:ring-neutral-800"
 >
-    <div class="flex items-center justify-between border-b border-neutral-200 py-1.5 dark:border-white/10">
+    <div class="flex items-center justify-between border-b border-neutral-200 pt-1.5 pb-2.5 dark:border-white/10">
         <h2 class="text-lg font-medium">{taskListGroup.title}</h2>
 
-        <div class="flex items-center gap-x-1">
+        <div class="-my-1 -mr-1.5 flex items-center gap-x-1">
             <Button plain onclick={() => dispatchCustomEvent('tasks.create', { parentListId: taskListGroup.id, parentListType: taskListGroup.type })}>
-                <Plus />
+                <Plus class="size-3.5" />
             </Button>
             <Button plain popovertarget={`${uniqueId}-task-list-group-options`}>
                 <EllipsisHorizontal />

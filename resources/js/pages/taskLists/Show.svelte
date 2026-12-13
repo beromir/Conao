@@ -9,7 +9,7 @@
 <script lang="ts">
     import TaskList from '@/components/TaskList.svelte';
     import type { Task, TaskList as TaskListType, TaskListGroup } from '@/types';
-    import EllipsisHorizontal from '@/icons/16/solid/EllipsisHorizontal.svelte';
+    import EllipsisHorizontal from '@/icons/20/solid/EllipsisHorizontal.svelte';
     import Button from '@/components/solior/Button.svelte';
     import Dropdown from '@/components/solior/Dropdown.svelte';
     import Header from '@/components/solior/Header.svelte';
@@ -93,7 +93,7 @@
 <svelte:window ontasks.move={(event) => handleMoveEvent(event.detail, taskList)} />
 
 <Header heading={taskList.title}>
-    <Button plain popovertarget="header-actions">
+    <Button plain popovertarget="header-actions" class="-my-1 -mr-1.5">
         <EllipsisHorizontal />
     </Button>
 
@@ -134,5 +134,5 @@
 <Main>
     <TaskList {tasks} {taskList} showNewTaskForm={!taskList.isArchived} showEmptyState={!taskListGroups} />
 
-    <TaskListGroups {taskListGroups} class="mt-16" />
+    <TaskListGroups {taskListGroups} class="mt-15.5" />
 </Main>

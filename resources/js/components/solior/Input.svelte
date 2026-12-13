@@ -17,10 +17,10 @@
     bind:value
     {...props}
     class={join(
-        'block w-full rounded-md bg-neutral-100/70 px-3 py-1.5 text-base ring ring-neutral-300',
+        'block w-full rounded-md bg-neutral-200 px-3 py-1.5 text-base ring ring-neutral-300',
         'group-hover:ring-neutral-400/70 hover:ring-neutral-400/70 focus:outline-2 focus:outline-neutral-900 dark:focus:outline-neutral-50',
         'sm:text-sm/6',
-        'dark:bg-neutral-800/70 dark:ring-neutral-700',
+        'placeholder:text-neutral-500 dark:bg-neutral-800/60 dark:ring-neutral-700',
         'dark:group-hover:ring-neutral-600 dark:hover:ring-neutral-600',
         props.class,
     )}

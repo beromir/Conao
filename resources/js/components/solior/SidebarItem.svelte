@@ -19,9 +19,11 @@
 
     const className = $derived(
         join(
-            'flex items-center gap-x-3 rounded-lg p-2 text-sm font-medium text-neutral-700 icon:text-neutral-600 dark:text-neutral-200 dark:icon:text-neutral-300',
-            'hover:bg-neutral-200/80 hover:text-neutral-950 hover:icon:text-neutral-800 dark:hover:bg-neutral-700/40 dark:hover:text-white dark:hover:icon:text-white',
-            current ? 'bg-neutral-200/80 text-neutral-950 icon:text-neutral-800 dark:bg-neutral-700/40 dark:text-white dark:icon:text-white' : '',
+            'flex items-center gap-x-3 rounded-lg p-2 text-sm text-neutral-900 icon:text-neutral-600 dark:text-neutral-50 dark:icon:text-neutral-300',
+            'hover:bg-neutral-200/80 hover:text-neutral-950 hover:icon:text-neutral-800 dark:hover:bg-neutral-800/70 dark:hover:text-white dark:hover:icon:text-white',
+            current
+                ? 'bg-neutral-200 font-medium text-neutral-900 icon:text-neutral-800 dark:bg-neutral-800/70 dark:text-neutral-50 dark:icon:text-white'
+                : '',
             props.class,
         ),
     );

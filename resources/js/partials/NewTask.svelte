@@ -34,7 +34,7 @@
 </script>
 
 <div {...props}>
-    <form onsubmit={store} class="flex items-center gap-x-4">
+    <form onsubmit={store} class="flex items-center gap-x-3.5">
         <Field id="task-title" class="max-w-xs flex-1">
             <Label class="sr-only">Task title</Label>
             <Input
@@ -50,7 +50,7 @@
         </Field>
 
         <Button type="submit">
-            <Plus />
+            <Plus class="size-3.5" />
             Add
         </Button>
     </form>

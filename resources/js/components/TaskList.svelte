@@ -41,13 +41,13 @@
 </ul>
 
 {#if showCompletedTasks && closedTasks.length}
-    <div class="mt-4 flex justify-center">
+    <div class="flex h-11 items-center justify-center">
         <Button onclick={() => (showClosedTasks = !showClosedTasks)} plain>
             {#if showClosedTasks}
-                <Minus />
+                <Minus class="size-3.5" />
                 Hide closed tasks
             {:else}
-                <Plus />
+                <Plus class="size-3.5" />
                 Show closed tasks
             {/if}
         </Button>

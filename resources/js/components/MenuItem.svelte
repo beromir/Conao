@@ -8,15 +8,17 @@
     import { page } from '@inertiajs/svelte';
 
     let { taskList, taskLists }: { taskList: TaskList; taskLists: TaskList[] } = $props();
+
+    const isCurrent = $derived(route('taskLists.show', taskList.id).includes(page.url));
 </script>
 
 <div class={taskList.parentTaskListId ? 'mt-0.5 ml-5' : ''}>
     <DropTarget accept={(event) => checkDropItemType(event, Model.Task)} drop={(event) => handleMoveEvent(event, taskList)}>
-        <SidebarItem href={route('taskLists.show', taskList.id)} current={route('taskLists.show', taskList.id).includes(page.url)}>
-            {taskList.title}
+        <SidebarItem href={route('taskLists.show', taskList.id)} current={isCurrent} class="pr-3">
+            <span class={!taskList.parentTaskListId && !isCurrent ? 'font-medium text-neutral-600 dark:text-neutral-400' : ''}>{taskList.title}</span>
 
             {#if taskList.tasksCount}
-                <div class="ml-auto text-xs font-semibold text-neutral-600 dark:text-neutral-300">
+                <div class="ml-auto text-xs font-semibold text-neutral-600 dark:text-neutral-400">
                     {taskList.tasksCount}
                 </div>
             {/if}

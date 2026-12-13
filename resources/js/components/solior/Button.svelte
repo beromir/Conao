@@ -31,9 +31,10 @@
     {type}
     {...props}
     class={join(
-        'flex items-center justify-center gap-x-2.5 rounded-md px-3 py-1.5 text-sm/6 font-semibold',
-        'icon:-mx-0.5 icon:my-1 icon:text-neutral-500 dark:icon:text-neutral-400',
-        'hover:icon:text-neutral-700 dark:hover:icon:text-neutral-200',
+        'flex items-center justify-center gap-x-2.5 rounded-md py-1.5 text-sm/6 font-semibold',
+        plain ? 'px-2' : 'px-3',
+        'icon:-mx-0.5 icon:my-1 icon:text-neutral-600 dark:icon:text-neutral-300',
+        'hover:icon:text-neutral-900 dark:hover:icon:text-white',
         'focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-neutral-900 dark:focus-visible:outline-neutral-50',
         colorClass,
         props.class,
