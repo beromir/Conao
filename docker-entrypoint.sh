@@ -27,4 +27,4 @@ fi
 php artisan optimize:clear
 php artisan optimize
 
-frankenphp run --config /etc/caddy/Caddyfile
+exec frankenphp run --config /etc/frankenphp/Caddyfile
