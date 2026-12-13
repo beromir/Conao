@@ -15,7 +15,7 @@
 <div class={taskList.parentTaskListId ? 'mt-0.5 ml-5' : ''}>
     <DropTarget accept={(event) => checkDropItemType(event, Model.Task)} drop={(event) => handleMoveEvent(event, taskList)}>
         <SidebarItem href={route('taskLists.show', taskList.id)} current={isCurrent} class="pr-3">
-            <span class={!taskList.parentTaskListId && !isCurrent ? 'font-medium text-neutral-600 dark:text-neutral-400' : ''}>{taskList.title}</span>
+            {taskList.title}
 
             {#if taskList.tasksCount}
                 <div class="ml-auto text-xs font-semibold text-neutral-600 dark:text-neutral-400">
