@@ -17,11 +17,11 @@
     bind:value
     {...props}
     class={join(
-        'block w-full rounded-md bg-neutral-200 px-3 py-1.5 text-base ring ring-neutral-300',
-        'group-hover:ring-neutral-400/70 hover:ring-neutral-400/70 focus:outline-2 focus:outline-neutral-900 dark:focus:outline-neutral-50',
+        'block w-full rounded-md border border-neutral-900/15 bg-white bg-clip-padding px-3 py-1.5 text-base shadow-xs',
+        'group-hover:border-neutral-900/35 hover:border-neutral-900/35 focus:input-focus-border focus:border-neutral-600 focus:outline-none dark:focus:border-neutral-400',
         'sm:text-sm/6',
-        'placeholder:text-neutral-500 dark:bg-neutral-800/60 dark:ring-neutral-700',
-        'dark:group-hover:ring-neutral-600 dark:hover:ring-neutral-600',
+        'placeholder:text-neutral-600 dark:border-white/10 dark:bg-white/5 dark:shadow-control-dark dark:placeholder:text-neutral-400',
+        'dark:group-hover:border-white/25 dark:hover:border-white/25',
         props.class,
     )}
 />

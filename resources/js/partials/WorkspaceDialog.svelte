@@ -125,7 +125,7 @@
             <Button
                 onclick={handleDelete}
                 disabled={deleting}
-                class="bg-red-600! text-white! ring-0! hover:bg-red-500! dark:bg-red-600! dark:hover:bg-red-500!"
+                class="border-transparent! bg-red-600! text-white! hover:bg-red-500! dark:bg-red-600! dark:hover:bg-red-500!"
             >
                 Delete Workspace
             </Button>

@@ -1,5 +1,6 @@
 <script lang="ts">
     import type { HTMLInputAttributes } from 'svelte/elements';
+    import Logo from '@/components/Logo.svelte';
 
     let { checked = $bindable(false), ...props }: { checked: boolean } & HTMLInputAttributes = $props();
 </script>
@@ -10,18 +11,15 @@
         bind:checked
         {...props}
         class={[
-            'col-start-1 row-start-1 appearance-none rounded-sm bg-white ring ring-neutral-300 forced-colors:appearance-auto',
-            'checked:bg-neutral-900 checked:ring-neutral-900! dark:checked:bg-neutral-50 dark:checked:ring-neutral-50!',
-            'hover:ring-neutral-400/70 focus-visible:outline-2 focus-visible:outline-offset-3 focus-visible:outline-neutral-900 dark:focus-visible:outline-neutral-50',
-            'dark:bg-neutral-900 dark:ring-neutral-700',
-            'dark:hover:ring-neutral-600',
+            'col-start-1 row-start-1 appearance-none rounded-checkbox border border-neutral-900/15 bg-white bg-clip-padding shadow-xs forced-colors:appearance-auto',
+            'checked:border-transparent checked:bg-neutral-900 checked:bg-clip-border checked:shadow-checkbox-checked dark:checked:border-transparent dark:checked:bg-neutral-50 dark:checked:shadow-control-dark',
+            'hover:border-neutral-900/35 focus-visible:focus-outline focus-visible:outline-neutral-600 dark:focus-visible:outline-neutral-400',
+            'dark:border-white/10 dark:bg-white/5 dark:shadow-control-dark',
+            'dark:hover:border-white/25',
         ]}
     />
-    <svg
-        viewBox="0 0 14 14"
-        fill="none"
-        class="pointer-events-none col-start-1 row-start-1 size-3 self-center justify-self-center stroke-white dark:stroke-neutral-900"
-    >
-        <path d="M3 8L6 11L11 3.5" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="opacity-0 group-has-checked:opacity-100" />
-    </svg>
+    <Logo
+        aria-hidden="true"
+        class="pointer-events-none col-start-1 row-start-1 w-3 self-center justify-self-center text-white opacity-0 group-has-checked:opacity-100 dark:text-neutral-900"
+    />
 </div>

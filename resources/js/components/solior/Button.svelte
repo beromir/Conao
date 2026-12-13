@@ -18,12 +18,12 @@
 
     const colorClass = join(
         color === 'neutral' && !plain
-            ? 'bg-white ring ring-neutral-300 shadow-xs hover:bg-white/50 hover:shadow-2xs dark:bg-neutral-800 dark:ring-neutral-700 dark:shadow-none dark:hover:bg-neutral-700/50'
+            ? 'border border-neutral-900/15 bg-white bg-clip-padding shadow-xs hover:bg-neutral-100/60 dark:border-white/10 dark:bg-white/5 dark:shadow-control-dark dark:hover:bg-white/9'
             : '',
         color === 'primary' && !plain
-            ? 'text-white bg-neutral-900 hover:bg-neutral-800 dark:bg-neutral-50 dark:text-neutral-900 dark:hover:bg-neutral-200'
+            ? 'border border-transparent bg-neutral-900 text-white hover:bg-neutral-900/90 dark:bg-neutral-50 dark:text-neutral-900 dark:hover:bg-neutral-200'
             : '',
-        plain ? 'hover:bg-neutral-200/80 dark:hover:bg-neutral-700/40' : '',
+        plain ? 'hover:bg-neutral-900/4 dark:hover:bg-white/6' : '',
     );
 </script>
 
@@ -31,11 +31,11 @@
     {type}
     {...props}
     class={join(
-        'flex items-center justify-center gap-x-2.5 rounded-md py-1.5 text-sm/6 font-semibold',
+        'flex items-center justify-center gap-x-2.5 rounded-md py-1.5 text-sm/6 font-medium',
         plain ? 'px-2' : 'px-3',
         'icon:-mx-0.5 icon:my-1 icon:text-neutral-600 dark:icon:text-neutral-300',
         'hover:icon:text-neutral-900 dark:hover:icon:text-white',
-        'focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-neutral-900 dark:focus-visible:outline-neutral-50',
+        'focus-visible:focus-outline focus-visible:outline-neutral-600 dark:focus-visible:outline-neutral-400',
         colorClass,
         props.class,
     )}
