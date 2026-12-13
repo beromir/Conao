@@ -12,7 +12,6 @@
     import Plus from '@/icons/16/solid/Plus.svelte';
     import SidebarSection from '@/components/solior/SidebarSection.svelte';
     import type { TaskList, Theme, Workspace } from '@/types';
-    import Button from '@/components/solior/Button.svelte';
     import Dropdown from '@/components/solior/Dropdown.svelte';
     import DropdownItem from '@/components/solior/DropdownItem.svelte';
     import AdjustmentsHorizontal from '@/icons/20/solid/AdjustmentsHorizontal.svelte';
@@ -22,7 +21,6 @@
     import Check from '@/icons/16/solid/Check.svelte';
     import ChevronUpDown from '@/icons/16/solid/ChevronUpDown.svelte';
     import PencilSquare from '@/icons/16/solid/PencilSquare.svelte';
-    import Square2Stack from '@/icons/20/solid/Square2Stack.svelte';
     import { getTheme, applyTheme } from '@/utils/localSettings';
     import DropdownDivider from '@/components/solior/DropdownDivider.svelte';
     import ArrowRightStartOnRectangle from '@/icons/16/solid/ArrowRightStartOnRectangle.svelte';
@@ -62,38 +60,38 @@
 <Sidebar>
     {#if currentWorkspace}
         <SidebarHeader>
-            <SidebarSection>
-                <SidebarItem popovertarget={`${uniqueId}-workspaces`} class="w-full">
-                    <Square2Stack class="shrink-0" />
-                    <span class="truncate font-semibold">{currentWorkspace.title}</span>
-                    <ChevronUpDown class="ml-auto size-4 shrink-0" />
-                </SidebarItem>
+            <SidebarItem
+                popovertarget={`${uniqueId}-workspaces`}
+                class="w-full has-[+:popover-open]:bg-neutral-200 dark:has-[+:popover-open]:bg-neutral-800/70"
+            >
+                <span class="truncate font-medium">{currentWorkspace.title}</span>
+                <ChevronUpDown class="ml-auto size-3.5 shrink-0" />
+            </SidebarItem>
 
-                <Dropdown id={`${uniqueId}-workspaces`} position="bottom-start" fullWidth>
-                    {#each workspaces as workspace (workspace.id)}
-                        <DropdownItem onclick={() => handleSwitchWorkspace(workspace.id)}>
-                            <span class="truncate">{workspace.title}</span>
-                            {#if workspace.id === currentWorkspace.id}
-                                <Check class="ml-auto shrink-0" />
-                            {/if}
-                        </DropdownItem>
-                    {/each}
-
-                    <DropdownDivider />
-
-                    <DropdownItem onclick={() => dispatchCustomEvent('workspaces.create')}>
-                        <Plus /> New Workspace
+            <Dropdown id={`${uniqueId}-workspaces`} position="bottom-start" fullWidth>
+                {#each workspaces as workspace (workspace.id)}
+                    <DropdownItem onclick={() => handleSwitchWorkspace(workspace.id)}>
+                        <span class="truncate">{workspace.title}</span>
+                        {#if workspace.id === currentWorkspace.id}
+                            <Check class="ml-auto shrink-0" />
+                        {/if}
                     </DropdownItem>
-                    <DropdownItem onclick={() => dispatchCustomEvent('workspaces.edit', currentWorkspace)}>
-                        <PencilSquare /> Edit Workspace
-                    </DropdownItem>
-                </Dropdown>
-            </SidebarSection>
+                {/each}
+
+                <DropdownDivider />
+
+                <DropdownItem onclick={() => dispatchCustomEvent('workspaces.create')}>
+                    <Plus /> New Workspace
+                </DropdownItem>
+                <DropdownItem onclick={() => dispatchCustomEvent('workspaces.edit', currentWorkspace)}>
+                    <PencilSquare /> Edit Workspace
+                </DropdownItem>
+            </Dropdown>
         </SidebarHeader>
     {/if}
 
     <SidebarBody>
-        <SidebarSection>
+        <SidebarSection class="py-0.5">
             <SidebarItem href={route('inbox')} current={route('inbox').includes(page.url)}>
                 <Inbox /> Inbox
             </SidebarItem>
@@ -113,7 +111,7 @@
         </SidebarSection>
 
         {#if taskLists.length}
-            <SidebarSection>
+            <SidebarSection class="mt-12">
                 {#each taskLists.filter((taskList) => !taskList.parentTaskListId) as taskList (taskList.id)}
                     <MenuItem {taskList} {taskLists} />
                 {/each}
@@ -122,30 +120,28 @@
     </SidebarBody>
 
     <SidebarFooter>
-        <SidebarSection class="flex items-center justify-between gap-x-2">
-            <SidebarItem onclick={() => dispatchCustomEvent('taskLists.create')} class="flex-1">
-                <Plus /> New List
-            </SidebarItem>
+        <SidebarItem onclick={() => dispatchCustomEvent('taskLists.create')} class="flex-1">
+            <Plus /> New List
+        </SidebarItem>
 
-            <Button plain popovertarget={`${uniqueId}-settings`} aria-label="Settings">
-                <AdjustmentsHorizontal class="size-4.5!" />
-            </Button>
+        <SidebarItem popovertarget={`${uniqueId}-settings`} aria-label="Settings">
+            <AdjustmentsHorizontal class="size-4.5" />
+        </SidebarItem>
 
-            <Dropdown id={`${uniqueId}-settings`} position="top-end">
-                <DropdownItem onclick={() => setTheme('light')}>
-                    <Sun /> Light {#if theme === 'light'}<Check class="ml-auto" />{/if}
-                </DropdownItem>
-                <DropdownItem onclick={() => setTheme('dark')}>
-                    <Moon /> Dark {#if theme === 'dark'}<Check class="ml-auto" />{/if}
-                </DropdownItem>
-                <DropdownItem onclick={() => setTheme('system')}>
-                    <ComputerDesktop /> System {#if theme === 'system'}<Check class="ml-auto" />{/if}
-                </DropdownItem>
+        <Dropdown id={`${uniqueId}-settings`} position="top-end">
+            <DropdownItem onclick={() => setTheme('light')}>
+                <Sun /> Light {#if theme === 'light'}<Check class="ml-auto" />{/if}
+            </DropdownItem>
+            <DropdownItem onclick={() => setTheme('dark')}>
+                <Moon /> Dark {#if theme === 'dark'}<Check class="ml-auto" />{/if}
+            </DropdownItem>
+            <DropdownItem onclick={() => setTheme('system')}>
+                <ComputerDesktop /> System {#if theme === 'system'}<Check class="ml-auto" />{/if}
+            </DropdownItem>
 
-                <DropdownDivider />
+            <DropdownDivider />
 
-                <DropdownItem onclick={handleLogout} color="error"><ArrowRightStartOnRectangle /> Logout</DropdownItem>
-            </Dropdown>
-        </SidebarSection>
+            <DropdownItem onclick={handleLogout} color="error"><ArrowRightStartOnRectangle /> Logout</DropdownItem>
+        </Dropdown>
     </SidebarFooter>
 </Sidebar>

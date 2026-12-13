@@ -5,7 +5,6 @@
     let { children, ...props }: { children: Snippet } & SvelteHTMLElements['div'] = $props();
 </script>
 
-<div {...props}>
+<div {...props} class="flex shrink-0 items-center border-b border-neutral-300 py-0.5 dark:border-neutral-800">
     {@render children()}
 </div>
-<hr class="mx-2 border-neutral-300/70 dark:border-neutral-800/90" />

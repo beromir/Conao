@@ -6,6 +6,6 @@
     let { children, ...props }: { children: Snippet } & SvelteHTMLElements['div'] = $props();
 </script>
 
-<div {...props} class={join('space-y-1 p-4', props.class)}>
+<div {...props} class={join('space-y-1', props.class)}>
     {@render children()}
 </div>
