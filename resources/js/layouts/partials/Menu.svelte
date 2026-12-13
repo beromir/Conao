@@ -33,6 +33,7 @@
     let currentWorkspace: Workspace | null = $derived((page.props.currentWorkspace as Workspace | null) ?? null);
     let workspaces: Workspace[] = $derived((page.props.workspaces as Workspace[] | undefined) ?? []);
     let mcpEnabled: boolean = $derived(Boolean(page.props.mcpEnabled));
+    let currentPath: string = $derived(page.url.split('?')[0]);
 
     let theme: Theme = $state(getTheme());
 
@@ -94,20 +95,20 @@
 
     <SidebarBody>
         <SidebarSection class="py-0.5">
-            <SidebarItem href={route('inbox')} current={route('inbox').includes(page.url)}>
+            <SidebarItem href={route('inbox')} current={currentPath === route('inbox', undefined, false)}>
                 <Inbox /> Inbox
             </SidebarItem>
-            <SidebarItem href={route('today')} current={route('today').includes(page.url)}>
+            <SidebarItem href={route('today')} current={currentPath === route('today', undefined, false)}>
                 <Star /> Today
             </SidebarItem>
-            <SidebarItem href={route('upcoming')} current={route('upcoming').includes(page.url)}>
+            <SidebarItem href={route('upcoming')} current={currentPath === route('upcoming', undefined, false)}>
                 <CalendarDays /> Upcoming
             </SidebarItem>
 
-            <SidebarItem href={route('closedTasks')} current={route('closedTasks').includes(page.url)}>
+            <SidebarItem href={route('closedTasks')} current={currentPath === route('closedTasks', undefined, false)}>
                 <CheckCircle /> Closed Tasks
             </SidebarItem>
-            <SidebarItem href={route('archive')} current={route('archive').includes(page.url)}>
+            <SidebarItem href={route('archive')} current={currentPath === route('archive', undefined, false)}>
                 <ArchiveBox /> Archive
             </SidebarItem>
         </SidebarSection>

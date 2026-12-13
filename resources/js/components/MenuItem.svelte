@@ -9,7 +9,7 @@
 
     let { taskList, taskLists }: { taskList: TaskList; taskLists: TaskList[] } = $props();
 
-    const isCurrent = $derived(route('taskLists.show', taskList.id).includes(page.url));
+    const isCurrent = $derived(page.url.split('?')[0] === route('taskLists.show', taskList.id, false));
 </script>
 
 <div class={taskList.parentTaskListId ? 'mt-0.5 ml-5' : ''}>
