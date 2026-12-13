@@ -7,6 +7,15 @@ export interface Workspace {
     tasksCount: number;
 }
 
+export interface McpConnection {
+    clientId: string;
+    clientName: string;
+    workspaceId: number;
+    workspaceTitle: string;
+    canWrite: boolean;
+    authorizedAt: string | null;
+}
+
 export interface Task {
     id: number;
     type: Model;

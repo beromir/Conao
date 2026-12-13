@@ -22,6 +22,7 @@
     import Check from '@/icons/16/solid/Check.svelte';
     import ChevronUpDown from '@/icons/16/solid/ChevronUpDown.svelte';
     import PencilSquare from '@/icons/16/solid/PencilSquare.svelte';
+    import ServerStack from '@/icons/16/solid/ServerStack.svelte';
     import Square2Stack from '@/icons/20/solid/Square2Stack.svelte';
     import { getTheme, applyTheme } from '@/utils/localSettings';
     import DropdownDivider from '@/components/solior/DropdownDivider.svelte';
@@ -33,6 +34,7 @@
     let taskLists: TaskList[] = $derived(page.props.taskLists);
     let currentWorkspace: Workspace | null = $derived((page.props.currentWorkspace as Workspace | null) ?? null);
     let workspaces: Workspace[] = $derived((page.props.workspaces as Workspace[] | undefined) ?? []);
+    let mcpEnabled: boolean = $derived(Boolean(page.props.mcpEnabled));
 
     let theme: Theme = $state(getTheme());
 
@@ -141,6 +143,14 @@
                 <DropdownItem onclick={() => setTheme('system')}>
                     <ComputerDesktop /> System {#if theme === 'system'}<Check class="ml-auto" />{/if}
                 </DropdownItem>
+
+                {#if mcpEnabled}
+                    <DropdownDivider />
+
+                    <DropdownItem href={route('settings.mcp')}>
+                        <ServerStack /> MCP
+                    </DropdownItem>
+                {/if}
 
                 <DropdownDivider />
 

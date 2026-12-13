@@ -3,12 +3,15 @@
 use App\Http\Controllers\ArchiveController;
 use App\Http\Controllers\ClosedTasksController;
 use App\Http\Controllers\InboxController;
+use App\Http\Controllers\McpOAuthApprovalController;
+use App\Http\Controllers\McpSettingsController;
 use App\Http\Controllers\TaskController;
 use App\Http\Controllers\TaskListController;
 use App\Http\Controllers\TaskListGroupController;
 use App\Http\Controllers\TodayController;
 use App\Http\Controllers\UpcomingController;
 use App\Http\Controllers\WorkspaceController;
+use App\Http\Middleware\EnsureMcpEnabled;
 use Illuminate\Support\Facades\Route;
 
 Route::middleware(['auth', 'verified'])->group(function () {
@@ -37,6 +40,12 @@ Route::middleware(['auth', 'verified'])->group(function () {
     Route::resource('taskListGroups', TaskListGroupController::class);
 
     Route::post('/task-lists/merge', [TaskListController::class, 'mergeTaskLists'])->name('taskLists.merge');
+
+    Route::middleware(EnsureMcpEnabled::class)->group(function () {
+        Route::post('/oauth/mcp-approve', McpOAuthApprovalController::class)->name('mcp.oauth.approve');
+        Route::get('/settings/mcp', [McpSettingsController::class, 'index'])->name('settings.mcp');
+        Route::delete('/settings/mcp/connections/{clientId}', [McpSettingsController::class, 'destroy'])->name('settings.mcp.destroy');
+    });
 });
 
 require __DIR__.'/auth.php';
