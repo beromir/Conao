@@ -11,14 +11,19 @@
         ...props
     }: {
         id: string;
-        position: string;
-        gap: number;
-        fullWidth: boolean;
-        closeOnClick: boolean;
+        position?: string;
+        gap?: number;
+        fullWidth?: boolean;
+        closeOnClick?: boolean;
+        class?: string;
         children: Snippet;
     } = $props();
 
     let popover: HTMLDivElement;
+
+    export function hide() {
+        popover?.hidePopover();
+    }
 
     function getGap(): string {
         switch (position) {

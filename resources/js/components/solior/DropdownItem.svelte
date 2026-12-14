@@ -3,7 +3,7 @@
     import { Link } from '@inertiajs/svelte';
     import { join } from '@/utils';
 
-    let { onclick, href, color = 'primary', children }: { onclick: any; href: string; color: 'primary' | 'error'; children: Snippet } = $props();
+    let { onclick, href, color = 'primary', children }: { onclick?: any; href?: string; color?: 'primary' | 'error'; children: Snippet } = $props();
 
     function handleClick(e: Event) {
         const target = e.target as HTMLElement;
@@ -12,7 +12,7 @@
     }
 
     const className = join(
-        'flex items-center gap-x-2 rounded-lg px-3 py-2 text-left text-sm font-medium text-neutral-800',
+        'group flex items-center gap-x-2 rounded-lg px-3 py-2 text-left text-sm font-medium text-neutral-800',
         'icon:size-4 icon:text-neutral-500',
         'dark:text-white dark:icon:text-neutral-300',
         color === 'primary'
