@@ -18,5 +18,5 @@
 <Header heading="Today" />
 
 <Main>
-    <TaskList {tasks} showNewTaskForm={false} showCompletedTasks={false} />
+    <TaskList {tasks} showCompletedTasks={false} />
 </Main>

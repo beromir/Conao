@@ -8,13 +8,14 @@
     import PencilSquare from '@/icons/16/solid/PencilSquare.svelte';
     import Trash from '@/icons/16/solid/Trash.svelte';
     import { dispatchCustomEvent, refreshTaskLists } from '@/utils';
+    import { taskEditor } from '@/stores/taskEditor.svelte';
     import { router } from '@inertiajs/svelte';
     import DropTarget from '@/components/solior/DropTarget.svelte';
     import { checkDropItemType, handleMoveEvent } from '@/events/moveEvent';
     import { Model } from '@/enums';
     import Plus from '@/icons/16/solid/Plus.svelte';
 
-    let { taskListGroup }: { taskListGroup: TaskListGroup } = $props();
+    let { taskListGroup, listTitle }: { taskListGroup: TaskListGroup; listTitle?: string } = $props();
 
     const uniqueId = $props.id();
 
@@ -36,7 +37,19 @@
         <h2 class="text-lg font-medium">{taskListGroup.title}</h2>
 
         <div class="-my-1 -mr-1.5 flex items-center gap-x-1">
-            <Button plain onclick={() => dispatchCustomEvent('tasks.create', { parentListId: taskListGroup.id, parentListType: taskListGroup.type })}>
+            <Button
+                plain
+                data-new-task-trigger
+                aria-label={`New task in ${taskListGroup.title}`}
+                onclick={() =>
+                    taskEditor.startCreate({
+                        parentListId: taskListGroup.id,
+                        parentListType: taskListGroup.type,
+                        listTitle: listTitle ?? null,
+                        groupTitle: taskListGroup.title,
+                        taskListId: taskListGroup.taskListId,
+                    })}
+            >
                 <Plus class="size-3.5" />
             </Button>
             <Button plain popovertarget={`${uniqueId}-task-list-group-options`}>
@@ -57,6 +70,6 @@
     </div>
 
     <div class="mt-6">
-        <TaskList tasks={taskListGroup.tasks ?? []} showNewTaskForm={false} showEmptyState={false} />
+        <TaskList tasks={taskListGroup.tasks ?? []} {taskListGroup} showEmptyState={false} />
     </div>
 </DropTarget>
