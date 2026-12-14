@@ -84,7 +84,11 @@ class TaskListController extends Controller
                 ->orderBy('created_at', 'desc')
                 ->where('workspace_id', $taskList->workspace_id)
                 ->get()
-                ->transform(fn (Task $task) => $task->getData()),
+                ->transform(fn (Task $task) => $task->getData([
+                    'listTitle' => $taskList->title,
+                    'groupTitle' => null,
+                    'taskListId' => $taskList->id,
+                ])),
             'taskListGroups' => $taskList->taskListGroups()
                 ->orderBy('title')
                 ->where('workspace_id', $taskList->workspace_id)
@@ -94,7 +98,11 @@ class TaskListController extends Controller
                         ->orderBy('created_at', 'desc')
                         ->where('workspace_id', $taskList->workspace_id)
                         ->get()
-                        ->transform(fn (Task $task) => $task->getData()),
+                        ->transform(fn (Task $task) => $task->getData([
+                            'listTitle' => $taskList->title,
+                            'groupTitle' => $taskListGroup->title,
+                            'taskListId' => $taskList->id,
+                        ])),
                 ])),
         ]);
     }

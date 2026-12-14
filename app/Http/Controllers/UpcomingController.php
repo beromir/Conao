@@ -22,13 +22,13 @@ class UpcomingController extends Controller
             'tasks' => Task::forWorkspace($workspace)
                 ->oldest('planned_for')
                 ->oldest('deadline')
-                ->with('parentList')
+                ->withParentPath()
                 ->where(function (Builder $query) {
                     $query->whereDate('planned_for', '>', today())
                         ->orWhereDate('deadline', '>', today());
                 })
                 ->get()
-                ->transform(fn (Task $task) => $task->getData(['parentListTitle' => $task->parentList?->title])),
+                ->transform(fn (Task $task) => $task->getData($task->getParentPathData())),
         ]);
     }
 }

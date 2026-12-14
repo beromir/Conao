@@ -34,6 +34,41 @@ class Task extends Model
         return $query->where('workspace_id', $workspace->id);
     }
 
+    public function scopeWithParentPath(Builder $query): Builder
+    {
+        return $query->with(['parentList' => fn (MorphTo $morphTo) => $morphTo->morphWith([
+            TaskListGroup::class => ['taskList'],
+        ])]);
+    }
+
+    public function getParentPathData(): array
+    {
+        if ($this->parentList instanceof TaskListGroup) {
+            return [
+                'parentListTitle' => $this->parentList->title,
+                'listTitle' => $this->parentList->taskList?->title,
+                'groupTitle' => $this->parentList->title,
+                'taskListId' => $this->parentList->task_list_id,
+            ];
+        }
+
+        if ($this->parentList instanceof TaskList) {
+            return [
+                'parentListTitle' => $this->parentList->title,
+                'listTitle' => $this->parentList->title,
+                'groupTitle' => null,
+                'taskListId' => $this->parentList->id,
+            ];
+        }
+
+        return [
+            'parentListTitle' => null,
+            'listTitle' => null,
+            'groupTitle' => null,
+            'taskListId' => null,
+        ];
+    }
+
     public function getData(array $additionalData = []): array
     {
         return [

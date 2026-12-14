@@ -21,14 +21,18 @@ export interface Task {
     type: Model;
     title: string;
     state: string;
-    plannedFor: string;
-    deadline: string;
+    plannedFor: string | null;
+    deadline: string | null;
     plannedForLabel: string;
     deadlineLabel: string;
-    checklist: ChecklistTask[];
-    notes: string;
-    parentListId: string;
-    parentListType: string;
+    checklist: ChecklistTask[] | null;
+    notes: string | null;
+    parentListId: number | string | null;
+    parentListType: string | null;
+    parentListTitle?: string | null;
+    listTitle?: string | null;
+    groupTitle?: string | null;
+    taskListId?: number | null;
 }
 
 export interface ChecklistTask {

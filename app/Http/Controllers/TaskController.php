@@ -39,6 +39,8 @@ class TaskController extends Controller
         $task->workspace_id = $workspace->id;
 
         $this->fillAndSave($task, $validated);
+
+        return back()->with('createdTaskId', $task->id);
     }
 
     public function show(Task $task)
