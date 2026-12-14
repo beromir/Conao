@@ -2,7 +2,7 @@
     import Auth from '@/layouts/Auth.svelte';
 
     export const layout = (h, page) => {
-        return h(Auth, { title: 'Sign in', heading: 'Sign in', footer: footer }, [page]);
+        return h(Auth, { title: 'Sign in', heading: 'Sign in', footer: page.props.canRegister ? footer : undefined }, [page]);
     };
 </script>
 

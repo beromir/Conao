@@ -65,6 +65,10 @@ Copy the generated key and set it as the `APP_KEY` environment variable in your 
 docker compose up -d --force-recreate
 ```
 
+## Disabling Registration
+
+Registration is enabled by default so you can create your account on first launch. Once you have created the accounts you need, add `CONAO_REGISTRATION_ENABLED=false` to the `environment` list in your `compose.yaml` and recreate the container to disable `/register` and hide the sign-up link.
+
 ## Optional MCP Support
 
 Conao includes an optional [Model Context Protocol (MCP)](https://modelcontextprotocol.io/) server using OAuth 2.1. It is disabled by default.

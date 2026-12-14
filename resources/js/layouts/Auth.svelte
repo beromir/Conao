@@ -11,7 +11,7 @@
     }: {
         title: string;
         heading: string;
-        footer: Snippet;
+        footer?: Snippet;
         children: Snippet;
     } = $props();
 </script>
