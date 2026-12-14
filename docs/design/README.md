@@ -10,6 +10,8 @@ Conao is a free, self-hosted task manager for people who want their tasks in one
 - **Switching workspaces is occasional, not constant.** The switcher is one row at the top of the sidebar that opens a menu, instead of an always-visible rail or tabs, which cost space all the time and break with many or long names.
 - **A list that holds other lists is still a normal list.** It opens and looks like any other; only the indent of its children shows the nesting. Muted or heavier parents read as disabled section headers.
 - **The workspace menu lists names only**, then New Workspace and Edit Workspace. Counts and letter tiles made it heavy without helping the choice.
+- **Quick personal tasks and bigger work projects live side by side** without Conao turning into a project tool. A task stays a single line until it needs more, and grows only by what it holds, never by empty fields.
+- **On phones, dialogs are sheets:** full width from the bottom, rounded at the top, always leaving a strip of the page above them that closes them on tap. That is how a phone expects a temporary surface to behave. They keep a close button, since swiping a sheet away is unreliable in a browser and screen readers need a button.
 
 ## Look
 
@@ -24,4 +26,8 @@ Conao is a free, self-hosted task manager for people who want their tasks in one
 - **The sidebar's header and footer mirror each other:** the same row height and the same distance to the window edge, so the sidebar reads as one balanced column. Neither has a line: space separates them, and a line in a quiet sidebar divides nothing.
 - **Reuse before inventing.** A control that behaves like an existing one uses that component: the switcher is a `SidebarItem` like New List, its menu the same `Dropdown` as the settings menu.
 
-Values live in the theme (`resources/css/app.css`).
+Values live in the theme (`resources/css/app.css`) and on the Components page.
+
+## Areas
+
+- [`tasks.md`](tasks.md): opening, editing and creating tasks.
