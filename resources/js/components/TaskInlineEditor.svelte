@@ -13,7 +13,11 @@
     import TaskChecklist from '@/components/TaskChecklist.svelte';
     import Checkbox from '@/components/solior/Checkbox.svelte';
     import DateChip from '@/components/solior/DateChip.svelte';
+    import Dropdown from '@/components/solior/Dropdown.svelte';
+    import DropdownItem from '@/components/solior/DropdownItem.svelte';
     import ArrowUpRight from '@/icons/16/solid/ArrowUpRight.svelte';
+    import EllipsisHorizontal from '@/icons/16/solid/EllipsisHorizontal.svelte';
+    import Trash from '@/icons/16/solid/Trash.svelte';
 
     let {
         task = null,
@@ -22,6 +26,8 @@
         task?: Task | null;
         draftTarget?: DraftTarget | null;
     } = $props();
+
+    const uniqueId = $props.id();
 
     let editorEl: HTMLDivElement;
     let titleEl: HTMLTextAreaElement;
@@ -222,6 +228,23 @@
         taskEditor.openDrawer(buildTaskSnapshot(effectiveTaskId), { skipInlineFlush: true });
     }
 
+    function handleDelete() {
+        if (effectiveTaskId === null) {
+            return;
+        }
+
+        draft.clearSaveTimer();
+        draft.dirty = false;
+
+        router.delete(route('tasks.destroy', effectiveTaskId), {
+            preserveScroll: true,
+            onSuccess: () => {
+                refreshTaskLists();
+                taskEditor.closeInline();
+            },
+        });
+    }
+
     function handleTitleKeydown(event: KeyboardEvent) {
         if (event.key !== 'Enter' || event.isComposing) {
             return;
@@ -325,16 +348,36 @@
                 class="grow resize-none bg-transparent text-base/6 text-neutral-900 placeholder:text-neutral-400 focus:outline-none dark:text-neutral-50 dark:placeholder:text-neutral-500"
             ></textarea>
 
-            <button
-                type="button"
-                onclick={handleExpand}
-                disabled={isUnsavedDraft && !draft.canPersist}
-                aria-label="Open in drawer"
-                title="Open in drawer"
-                class="flex size-6.5 shrink-0 items-center justify-center rounded-md text-neutral-500 transition-colors hover:bg-neutral-900/4 hover:text-neutral-900 focus-visible:focus-outline focus-visible:outline-neutral-600 disabled:opacity-40 dark:text-neutral-400 dark:hover:bg-white/6 dark:hover:text-white dark:focus-visible:outline-neutral-400"
-            >
-                <ArrowUpRight class="size-4" />
-            </button>
+            <div class="flex shrink-0 items-center gap-0.5">
+                <button
+                    type="button"
+                    popovertarget={`${uniqueId}-task-inline-options`}
+                    disabled={isUnsavedDraft}
+                    aria-label="Task actions"
+                    title="Task actions"
+                    class="flex size-6.5 shrink-0 items-center justify-center rounded-md text-neutral-500 transition-colors hover:bg-neutral-900/4 hover:text-neutral-900 focus-visible:focus-outline focus-visible:outline-neutral-600 disabled:opacity-40 dark:text-neutral-400 dark:hover:bg-white/6 dark:hover:text-white dark:focus-visible:outline-neutral-400"
+                >
+                    <EllipsisHorizontal class="size-4" />
+                </button>
+
+                <Dropdown id={`${uniqueId}-task-inline-options`} position="bottom-end">
+                    <DropdownItem onclick={handleDelete} color="danger">
+                        <Trash />
+                        Delete task
+                    </DropdownItem>
+                </Dropdown>
+
+                <button
+                    type="button"
+                    onclick={handleExpand}
+                    disabled={isUnsavedDraft && !draft.canPersist}
+                    aria-label="Open in drawer"
+                    title="Open in drawer"
+                    class="flex size-6.5 shrink-0 items-center justify-center rounded-md text-neutral-500 transition-colors hover:bg-neutral-900/4 hover:text-neutral-900 focus-visible:focus-outline focus-visible:outline-neutral-600 disabled:opacity-40 dark:text-neutral-400 dark:hover:bg-white/6 dark:hover:text-white dark:focus-visible:outline-neutral-400"
+                >
+                    <ArrowUpRight class="size-4" />
+                </button>
+            </div>
         </div>
 
         <div class="flex flex-wrap items-center gap-1.5 pl-6.5">

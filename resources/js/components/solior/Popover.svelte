@@ -52,7 +52,7 @@
         if (!closeOnClick) return;
 
         setTimeout(() => {
-            popover.hidePopover();
+            popover?.hidePopover();
         }, 100);
     }
 </script>
