@@ -3,16 +3,23 @@
 use App\Mcp\Servers\ConaoServer;
 use App\Mcp\Tools\ChangeTaskStateTool;
 use App\Mcp\Tools\CreateTaskListGroupTool;
+use App\Mcp\Tools\CreateTaskListTool;
 use App\Mcp\Tools\CreateTaskTool;
 use App\Mcp\Tools\DeleteTaskListGroupTool;
+use App\Mcp\Tools\DeleteTaskListTool;
+use App\Mcp\Tools\DeleteTaskTool;
 use App\Mcp\Tools\GetTaskTool;
 use App\Mcp\Tools\GetWorkspaceTool;
 use App\Mcp\Tools\ListTaskListsTool;
 use App\Mcp\Tools\ListTasksTool;
+use App\Mcp\Tools\MergeTaskListsTool;
 use App\Mcp\Tools\MoveTaskTool;
+use App\Mcp\Tools\SetTaskListArchivedTool;
 use App\Mcp\Tools\ToggleChecklistItemTool;
 use App\Mcp\Tools\UpdateTaskListGroupTool;
+use App\Mcp\Tools\UpdateTaskListTool;
 use App\Mcp\Tools\UpdateTaskTool;
+use App\Models\Archive;
 use App\Models\Task;
 use App\Models\TaskList;
 use App\Models\TaskListGroup;
@@ -33,7 +40,9 @@ test('read-only MCP scope exposes only read tools and blocks write tool executio
     $user = User::factory()->create();
     $workspace = Workspace::factory()->for($user)->create(['title' => 'Personal']);
     $list = createTaskListFor($workspace, 'Home');
+    $secondList = createTaskListFor($workspace, 'Errands');
     $group = createTaskListGroupFor($list, 'Kitchen');
+    $task = createTaskFor($workspace, 'Existing task', $list);
 
     bindMcpScope($workspace, canWrite: false);
 
@@ -51,6 +60,12 @@ test('read-only MCP scope exposes only read tools and blocks write tool executio
             ChangeTaskStateTool::class,
             MoveTaskTool::class,
             ToggleChecklistItemTool::class,
+            DeleteTaskTool::class,
+            CreateTaskListTool::class,
+            UpdateTaskListTool::class,
+            SetTaskListArchivedTool::class,
+            MergeTaskListsTool::class,
+            DeleteTaskListTool::class,
             CreateTaskListGroupTool::class,
             UpdateTaskListGroupTool::class,
             DeleteTaskListGroupTool::class,
@@ -58,6 +73,30 @@ test('read-only MCP scope exposes only read tools and blocks write tool executio
 
     ConaoServer::actingAs($user)
         ->tool(CreateTaskTool::class, ['title' => 'Blocked task'])
+        ->assertHasErrors();
+
+    ConaoServer::actingAs($user)
+        ->tool(DeleteTaskTool::class, ['task_id' => $task->id])
+        ->assertHasErrors();
+
+    ConaoServer::actingAs($user)
+        ->tool(CreateTaskListTool::class, ['title' => 'Blocked list'])
+        ->assertHasErrors();
+
+    ConaoServer::actingAs($user)
+        ->tool(UpdateTaskListTool::class, ['task_list_id' => $list->id, 'title' => 'Renamed'])
+        ->assertHasErrors();
+
+    ConaoServer::actingAs($user)
+        ->tool(SetTaskListArchivedTool::class, ['task_list_id' => $list->id, 'archived' => true])
+        ->assertHasErrors();
+
+    ConaoServer::actingAs($user)
+        ->tool(MergeTaskListsTool::class, ['source_task_list_id' => $list->id, 'target_task_list_id' => $secondList->id])
+        ->assertHasErrors();
+
+    ConaoServer::actingAs($user)
+        ->tool(DeleteTaskListTool::class, ['task_list_id' => $list->id])
         ->assertHasErrors();
 
     ConaoServer::actingAs($user)
@@ -72,12 +111,14 @@ test('read-only MCP scope exposes only read tools and blocks write tool executio
         ->tool(DeleteTaskListGroupTool::class, ['task_list_group_id' => $group->id])
         ->assertHasErrors();
 
-    expect(Task::count())->toBe(0)
+    expect(Task::count())->toBe(1)
+        ->and(TaskList::count())->toBe(2)
+        ->and($list->fresh()->isArchived())->toBeFalse()
         ->and(TaskListGroup::count())->toBe(1)
         ->and($group->fresh()->title)->toBe('Kitchen');
 });
 
-test('read-write MCP scope exposes all twelve tools', function () {
+test('read-write MCP scope exposes all eighteen tools', function () {
     $user = User::factory()->create();
     $workspace = Workspace::factory()->for($user)->create(['title' => 'Work']);
 
@@ -95,6 +136,12 @@ test('read-write MCP scope exposes all twelve tools', function () {
             ChangeTaskStateTool::class,
             MoveTaskTool::class,
             ToggleChecklistItemTool::class,
+            DeleteTaskTool::class,
+            CreateTaskListTool::class,
+            UpdateTaskListTool::class,
+            SetTaskListArchivedTool::class,
+            MergeTaskListsTool::class,
+            DeleteTaskListTool::class,
             CreateTaskListGroupTool::class,
             UpdateTaskListGroupTool::class,
             DeleteTaskListGroupTool::class,
@@ -185,7 +232,35 @@ test('read tools return only data belonging to the scoped workspace', function (
     ConaoServer::actingAs($user)
         ->tool(GetTaskTool::class, ['task_id' => $inboxTask->id])
         ->assertOk()
-        ->assertSee('Buy milk');
+        ->assertSee('Buy milk')
+        ->assertSee('"task_list_id":null')
+        ->assertSee('"task_list_title":null');
+
+    ConaoServer::actingAs($user)
+        ->tool(GetTaskTool::class, ['task_id' => $upcomingTask->id])
+        ->assertOk()
+        ->assertSee('"parent_type":"task_list_group"')
+        ->assertSee('"parent_title":"Kitchen"')
+        ->assertSee("\"task_list_id\":{$personalList->id}")
+        ->assertSee('"task_list_title":"Home"');
+
+    // Pagination metadata and offset slicing in list_tasks
+    ConaoServer::actingAs($user)
+        ->tool(ListTasksTool::class, ['limit' => 2, 'offset' => 0])
+        ->assertOk()
+        ->assertSee('"count":2')
+        ->assertSee('"total_count":4')
+        ->assertSee('"offset":0')
+        ->assertSee('"limit":2')
+        ->assertSee('"has_more":true');
+
+    ConaoServer::actingAs($user)
+        ->tool(ListTasksTool::class, ['limit' => 2, 'offset' => 2])
+        ->assertOk()
+        ->assertSee('"count":2')
+        ->assertSee('"total_count":4')
+        ->assertSee('"offset":2')
+        ->assertSee('"has_more":false');
 
     ConaoServer::actingAs($user)
         ->tool(GetTaskTool::class, ['task_id' => $workTask->id])
@@ -295,13 +370,32 @@ test('write tools create, update, move, change state, and toggle checklist items
 
     expect($created->fresh()->state)->toBe('closed');
 
-    // Reject mutating another workspace's task
+    // Reject mutating or deleting another workspace's task
     ConaoServer::actingAs($user)
         ->tool(ChangeTaskStateTool::class, [
             'task_id' => $workTask->id,
             'state' => 'closed',
         ])
         ->assertHasErrors(["Task [{$workTask->id}] was not found in this workspace."]);
+
+    ConaoServer::actingAs($user)
+        ->tool(DeleteTaskTool::class, [
+            'task_id' => $workTask->id,
+        ])
+        ->assertHasErrors(["Task [{$workTask->id}] was not found in this workspace."]);
+
+    expect($workTask->fresh())->not->toBeNull();
+
+    // Permanently delete task in the scoped workspace
+    ConaoServer::actingAs($user)
+        ->tool(DeleteTaskTool::class, [
+            'task_id' => $created->id,
+        ])
+        ->assertOk()
+        ->assertSee('"deleted":true')
+        ->assertSee("\"task_id\":{$created->id}");
+
+    expect(Task::find($created->id))->toBeNull();
 });
 
 test('group write tools create, update, move, and delete groups strictly within the scoped workspace', function () {
@@ -427,4 +521,175 @@ test('group write tools create, update, move, and delete groups strictly within 
         ->and($openTask->fresh()->parent_list_id)->toBe($errandsList->id)
         ->and($closedTask->fresh()->parent_list_type)->toBe(TaskList::class)
         ->and($closedTask->fresh()->parent_list_id)->toBe($errandsList->id);
+});
+
+test('task list write tools create, update, archive, merge, and delete lists strictly within the scoped workspace', function () {
+    $user = User::factory()->create();
+    $personal = Workspace::factory()->for($user)->create(['title' => 'Personal']);
+    $work = Workspace::factory()->for($user)->create(['title' => 'Work']);
+
+    $workList = createTaskListFor($work, 'Secret Work');
+
+    bindMcpScope($personal, canWrite: true);
+
+    // Create top-level and nested task lists
+    ConaoServer::actingAs($user)
+        ->tool(CreateTaskListTool::class, ['title' => 'Projects'])
+        ->assertOk()
+        ->assertSee('Projects')
+        ->assertSee('"parent_task_list_id":null');
+
+    $projects = TaskList::forWorkspace($personal)->where('title', 'Projects')->firstOrFail();
+
+    ConaoServer::actingAs($user)
+        ->tool(CreateTaskListTool::class, [
+            'title' => 'Renovation',
+            'parent_task_list_id' => $projects->id,
+        ])
+        ->assertOk()
+        ->assertSee('Renovation')
+        ->assertSee("\"parent_task_list_id\":{$projects->id}");
+
+    $renovation = TaskList::forWorkspace($personal)->where('title', 'Renovation')->firstOrFail();
+
+    // Reject creating a list under another workspace's list
+    ConaoServer::actingAs($user)
+        ->tool(CreateTaskListTool::class, [
+            'title' => 'Cross workspace',
+            'parent_task_list_id' => $workList->id,
+        ])
+        ->assertHasErrors(["Task list [{$workList->id}] was not found in this workspace."]);
+
+    // Update: rename only, reject circular hierarchy, then promote back to top-level
+    ConaoServer::actingAs($user)
+        ->tool(UpdateTaskListTool::class, [
+            'task_list_id' => $renovation->id,
+            'title' => 'Home Renovation',
+        ])
+        ->assertOk()
+        ->assertSee('Home Renovation');
+
+    expect($renovation->fresh()->title)->toBe('Home Renovation')
+        ->and($renovation->fresh()->parent_task_list_id)->toBe($projects->id);
+
+    ConaoServer::actingAs($user)
+        ->tool(UpdateTaskListTool::class, [
+            'task_list_id' => $projects->id,
+            'parent_task_list_id' => $renovation->id,
+        ])
+        ->assertHasErrors(['Cannot set parent_task_list_id because it would create a circular hierarchy.']);
+
+    ConaoServer::actingAs($user)
+        ->tool(UpdateTaskListTool::class, [
+            'task_list_id' => $renovation->id,
+            'parent_task_list_id' => null,
+        ])
+        ->assertOk()
+        ->assertSee('"parent_task_list_id":null');
+
+    expect($renovation->fresh()->parent_task_list_id)->toBeNull();
+
+    // Archive and unarchive idempotently; reject cross-workspace list
+    ConaoServer::actingAs($user)
+        ->tool(SetTaskListArchivedTool::class, [
+            'task_list_id' => $renovation->id,
+            'archived' => true,
+        ])
+        ->assertOk()
+        ->assertSee('"is_archived":true');
+
+    ConaoServer::actingAs($user)
+        ->tool(SetTaskListArchivedTool::class, [
+            'task_list_id' => $renovation->id,
+            'archived' => true,
+        ])
+        ->assertOk()
+        ->assertSee('"is_archived":true');
+
+    expect($renovation->fresh()->isArchived())->toBeTrue();
+
+    ConaoServer::actingAs($user)
+        ->tool(SetTaskListArchivedTool::class, [
+            'task_list_id' => $renovation->id,
+            'archived' => false,
+        ])
+        ->assertOk()
+        ->assertSee('"is_archived":false');
+
+    expect($renovation->fresh()->isArchived())->toBeFalse();
+
+    ConaoServer::actingAs($user)
+        ->tool(SetTaskListArchivedTool::class, [
+            'task_list_id' => $workList->id,
+            'archived' => true,
+        ])
+        ->assertHasErrors(["Task list [{$workList->id}] was not found in this workspace."]);
+
+    // Merge source list into target list (preserving direct tasks, groups + their tasks, and unparenting child lists)
+    $sourceDirectTask = createTaskFor($personal, 'Paint hallway', $renovation);
+    $sourceGroup = createTaskListGroupFor($renovation, 'Bathroom');
+    $sourceGroupedTask = createTaskFor($personal, 'Order tiles', $sourceGroup);
+    $childOfSource = createTaskListFor($personal, 'Garden', $renovation);
+
+    ConaoServer::actingAs($user)
+        ->tool(MergeTaskListsTool::class, [
+            'source_task_list_id' => $renovation->id,
+            'target_task_list_id' => $renovation->id,
+        ])
+        ->assertHasErrors(['Source and target task lists must be different.']);
+
+    ConaoServer::actingAs($user)
+        ->tool(MergeTaskListsTool::class, [
+            'source_task_list_id' => $renovation->id,
+            'target_task_list_id' => $workList->id,
+        ])
+        ->assertHasErrors(["Task list [{$workList->id}] was not found in this workspace."]);
+
+    ConaoServer::actingAs($user)
+        ->tool(MergeTaskListsTool::class, [
+            'source_task_list_id' => $renovation->id,
+            'target_task_list_id' => $projects->id,
+        ])
+        ->assertOk()
+        ->assertSee("\"deleted_task_list_id\":{$renovation->id}")
+        ->assertSee('"moved_tasks_count":1')
+        ->assertSee('"moved_groups_count":1')
+        ->assertSee('"open_tasks_count":2');
+
+    expect(TaskList::find($renovation->id))->toBeNull()
+        ->and($sourceDirectTask->fresh()->parent_list_type)->toBe(TaskList::class)
+        ->and($sourceDirectTask->fresh()->parent_list_id)->toBe($projects->id)
+        ->and($sourceGroup->fresh()->task_list_id)->toBe($projects->id)
+        ->and($sourceGroupedTask->fresh()->parent_list_type)->toBe(TaskListGroup::class)
+        ->and($sourceGroupedTask->fresh()->parent_list_id)->toBe($sourceGroup->id)
+        ->and($childOfSource->fresh()->parent_task_list_id)->toBeNull();
+
+    // Delete task list moves direct and grouped tasks to Inbox, promotes child lists, and cleans up groups and archive records
+    $nestedChild = createTaskListFor($personal, 'Sub-project', $projects);
+    $projects->markAsArchived();
+
+    ConaoServer::actingAs($user)
+        ->tool(DeleteTaskListTool::class, [
+            'task_list_id' => $workList->id,
+        ])
+        ->assertHasErrors(["Task list [{$workList->id}] was not found in this workspace."]);
+
+    ConaoServer::actingAs($user)
+        ->tool(DeleteTaskListTool::class, [
+            'task_list_id' => $projects->id,
+        ])
+        ->assertOk()
+        ->assertSee('"deleted":true')
+        ->assertSee("\"task_list_id\":{$projects->id}")
+        ->assertSee('"moved_tasks_count":2')
+        ->assertSee('"deleted_groups_count":1');
+
+    expect(TaskList::find($projects->id))->toBeNull()
+        ->and(TaskListGroup::find($sourceGroup->id))->toBeNull()
+        ->and(Archive::where('archivable_type', TaskList::class)->where('archivable_id', $projects->id)->exists())->toBeFalse()
+        ->and($sourceDirectTask->fresh()->parent_list_id)->toBeNull()
+        ->and($sourceDirectTask->fresh()->parent_list_type)->toBeNull()
+        ->and($sourceGroupedTask->fresh()->parent_list_id)->toBeNull()
+        ->and($sourceGroupedTask->fresh()->parent_list_type)->toBeNull()
+        ->and($nestedChild->fresh()->parent_task_list_id)->toBeNull();
 });

@@ -4,15 +4,21 @@ namespace App\Mcp\Servers;
 
 use App\Mcp\Tools\ChangeTaskStateTool;
 use App\Mcp\Tools\CreateTaskListGroupTool;
+use App\Mcp\Tools\CreateTaskListTool;
 use App\Mcp\Tools\CreateTaskTool;
 use App\Mcp\Tools\DeleteTaskListGroupTool;
+use App\Mcp\Tools\DeleteTaskListTool;
+use App\Mcp\Tools\DeleteTaskTool;
 use App\Mcp\Tools\GetTaskTool;
 use App\Mcp\Tools\GetWorkspaceTool;
 use App\Mcp\Tools\ListTaskListsTool;
 use App\Mcp\Tools\ListTasksTool;
+use App\Mcp\Tools\MergeTaskListsTool;
 use App\Mcp\Tools\MoveTaskTool;
+use App\Mcp\Tools\SetTaskListArchivedTool;
 use App\Mcp\Tools\ToggleChecklistItemTool;
 use App\Mcp\Tools\UpdateTaskListGroupTool;
+use App\Mcp\Tools\UpdateTaskListTool;
 use App\Mcp\Tools\UpdateTaskTool;
 use Laravel\Mcp\Server;
 use Laravel\Mcp\Server\Attributes\Instructions;
@@ -34,6 +40,12 @@ class ConaoServer extends Server
         ChangeTaskStateTool::class,
         MoveTaskTool::class,
         ToggleChecklistItemTool::class,
+        DeleteTaskTool::class,
+        CreateTaskListTool::class,
+        UpdateTaskListTool::class,
+        SetTaskListArchivedTool::class,
+        MergeTaskListsTool::class,
+        DeleteTaskListTool::class,
         CreateTaskListGroupTool::class,
         UpdateTaskListGroupTool::class,
         DeleteTaskListGroupTool::class,

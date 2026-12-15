@@ -8,6 +8,7 @@ use App\Models\TaskListGroup;
 use App\Models\User;
 use App\Models\Workspace;
 use App\Support\McpScope;
+use Illuminate\Database\Eloquent\Relations\MorphTo;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Str;
 use Laravel\Mcp\Request;
@@ -47,6 +48,22 @@ trait InteractsWithWorkspaceScope
         return $scope->canWrite();
     }
 
+    protected function loadTaskParentPath(Task $task): void
+    {
+        $task->load(['parentList' => fn (MorphTo $morphTo) => $morphTo->morphWith([
+            TaskListGroup::class => ['taskList'],
+        ])]);
+    }
+
+    protected function loadTaskListDetails(TaskList $list): void
+    {
+        $list->loadCount('openTasks')
+            ->load([
+                'archive',
+                'taskListGroups' => fn ($q) => $q->orderBy('title')->withCount('openTasks'),
+            ]);
+    }
+
     /**
      * @return array<string, mixed>
      */
@@ -60,6 +77,12 @@ trait InteractsWithWorkspaceScope
             default => 'inbox',
         };
 
+        [$taskListId, $taskListTitle] = match (true) {
+            $parentList instanceof TaskListGroup => [$parentList->task_list_id, $parentList->taskList?->title],
+            $parentList instanceof TaskList => [$parentList->id, $parentList->title],
+            default => [null, null],
+        };
+
         return [
             'id' => $task->id,
             'title' => $task->title,
@@ -71,8 +94,37 @@ trait InteractsWithWorkspaceScope
             'parent_type' => $parentType,
             'parent_id' => $task->parent_list_id,
             'parent_title' => $parentList?->title,
+            'task_list_id' => $taskListId,
+            'task_list_title' => $taskListTitle,
             'created_at' => $task->created_at?->toIso8601String(),
             'updated_at' => $task->updated_at?->toIso8601String(),
+        ];
+    }
+
+    /**
+     * @return array<string, mixed>
+     */
+    protected function formatTaskList(TaskList $list): array
+    {
+        $groups = $list->relationLoaded('taskListGroups')
+            ? $list->taskListGroups
+            : $list->taskListGroups()->orderBy('title')->withCount('openTasks')->get();
+
+        $directOpenCount = (int) ($list->open_tasks_count ?? $list->openTasks()->count());
+
+        return [
+            'id' => $list->id,
+            'title' => $list->title,
+            'parent_task_list_id' => $list->parent_task_list_id,
+            'is_archived' => $list->relationLoaded('archive') ? $list->archive !== null : $list->isArchived(),
+            'open_tasks_count' => $directOpenCount + (int) $groups->sum('open_tasks_count'),
+            'groups' => $groups->map(fn (TaskListGroup $group): array => [
+                'id' => $group->id,
+                'title' => $group->title,
+                'open_tasks_count' => (int) ($group->open_tasks_count ?? 0),
+            ])->values()->all(),
+            'created_at' => $list->created_at?->toIso8601String(),
+            'updated_at' => $list->updated_at?->toIso8601String(),
         ];
     }
 
@@ -128,6 +180,25 @@ trait InteractsWithWorkspaceScope
         $task = Task::forWorkspace($workspace)->find($taskId);
 
         return $task ?? Response::error("Task [{$taskId}] was not found in this workspace.");
+    }
+
+    protected function taskListCreatesCycle(Workspace $workspace, TaskList $taskList, TaskList $candidateParent): bool
+    {
+        $visited = [$taskList->id];
+        $cursor = $candidateParent;
+
+        while ($cursor !== null) {
+            if (in_array($cursor->id, $visited, true)) {
+                return true;
+            }
+
+            $visited[] = $cursor->id;
+            $cursor = $cursor->parent_task_list_id
+                ? TaskList::forWorkspace($workspace)->find($cursor->parent_task_list_id)
+                : null;
+        }
+
+        return false;
     }
 
     protected function normalizeDate(?string $value): ?string

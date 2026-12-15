@@ -39,13 +39,15 @@ class ListTasksTool extends Tool
             'state' => ['nullable', 'string', 'in:open,closed,canceled'],
             'search' => ['nullable', 'string', 'max:255'],
             'limit' => ['nullable', 'integer', 'min:1', 'max:100'],
+            'offset' => ['nullable', 'integer', 'min:0'],
         ]);
 
         $workspace = $scope->workspace();
         $view = $validated['view'] ?? 'all';
         $limit = (int) ($validated['limit'] ?? 50);
+        $offset = (int) ($validated['offset'] ?? 0);
 
-        $query = Task::forWorkspace($workspace)->with('parentList');
+        $query = Task::forWorkspace($workspace)->withParentPath();
 
         match ($view) {
             'inbox' => $query->whereNull('parent_list_id')->whereNull('parent_list_type')->orderByDesc('created_at'),
@@ -104,7 +106,10 @@ class ListTasksTool extends Tool
             });
         }
 
-        $tasks = $query->limit($limit)
+        $totalCount = (clone $query)->count();
+
+        $tasks = $query->offset($offset)
+            ->limit($limit)
             ->get()
             ->map(fn (Task $task): array => $this->formatTask($task))
             ->values()
@@ -113,6 +118,10 @@ class ListTasksTool extends Tool
         return Response::structured([
             'tasks' => $tasks,
             'count' => count($tasks),
+            'total_count' => $totalCount,
+            'offset' => $offset,
+            'limit' => $limit,
+            'has_more' => ($offset + count($tasks)) < $totalCount,
         ]);
     }
 
@@ -136,6 +145,8 @@ class ListTasksTool extends Tool
                 ->description('Case-insensitive substring search across task title and notes.'),
             'limit' => $schema->integer()
                 ->description('Maximum number of tasks to return (1-100, default: 50).'),
+            'offset' => $schema->integer()
+                ->description('Number of tasks to skip for pagination (default: 0).'),
         ];
     }
 }

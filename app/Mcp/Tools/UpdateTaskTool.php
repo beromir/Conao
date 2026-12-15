@@ -70,7 +70,7 @@ class UpdateTaskTool extends Tool
         }
 
         $task->save();
-        $task->load('parentList');
+        $this->loadTaskParentPath($task);
 
         return Response::structured([
             'task' => $this->formatTask($task),

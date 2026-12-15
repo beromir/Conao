@@ -4,7 +4,6 @@ namespace App\Mcp\Tools;
 
 use App\Mcp\Tools\Concerns\InteractsWithWorkspaceScope;
 use App\Models\TaskList;
-use App\Models\TaskListGroup;
 use Illuminate\Contracts\JsonSchema\JsonSchema;
 use Illuminate\JsonSchema\Types\Type;
 use Laravel\Mcp\Request;
@@ -44,18 +43,10 @@ class ListTaskListsTool extends Tool
             $query->notArchived();
         }
 
-        $lists = $query->get()->map(fn (TaskList $list): array => [
-            'id' => $list->id,
-            'title' => $list->title,
-            'parent_task_list_id' => $list->parent_task_list_id,
-            'is_archived' => $list->archive !== null,
-            'open_tasks_count' => $list->open_tasks_count + $list->taskListGroups->sum('open_tasks_count'),
-            'groups' => $list->taskListGroups->map(fn (TaskListGroup $group): array => [
-                'id' => $group->id,
-                'title' => $group->title,
-                'open_tasks_count' => $group->open_tasks_count,
-            ])->values()->all(),
-        ])->values()->all();
+        $lists = $query->get()
+            ->map(fn (TaskList $list): array => $this->formatTaskList($list))
+            ->values()
+            ->all();
 
         return Response::structured([
             'task_lists' => $lists,
