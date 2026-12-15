@@ -33,8 +33,9 @@ class WorkspaceController extends Controller
         ]);
 
         $this->workspaceContext->set($request, $workspace);
+        Inertia::clearHistory();
 
-        return Inertia::location(route('inbox'));
+        return to_route('inbox');
     }
 
     public function update(UpdateWorkspaceRequest $request, Workspace $workspace): Response
@@ -68,7 +69,9 @@ class WorkspaceController extends Controller
             $this->workspaceContext->forget($request);
         }
 
-        return Inertia::location(route($this->redirectRouteFor($request)));
+        Inertia::clearHistory();
+
+        return to_route($this->redirectRouteFor($request));
     }
 
     public function switch(Request $request, Workspace $workspace): Response
@@ -76,8 +79,9 @@ class WorkspaceController extends Controller
         Gate::authorize('switch', $workspace);
 
         $this->workspaceContext->set($request, $workspace);
+        Inertia::clearHistory();
 
-        return Inertia::location(route($this->redirectRouteFor($request)));
+        return to_route($this->redirectRouteFor($request));
     }
 
     private function redirectRouteFor(Request $request): string

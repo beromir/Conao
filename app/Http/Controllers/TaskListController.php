@@ -71,10 +71,7 @@ class TaskListController extends Controller
             $workspace = $taskList->workspace;
             $this->workspaceContext->set($request, $workspace);
 
-            if ($request->header('X-Inertia')) {
-                return Inertia::location($request->fullUrl());
-            }
-
+            Inertia::clearHistory();
             Inertia::share('taskLists', HandleInertiaRequests::taskListsOnceProp($workspace, fresh: true));
         }
 

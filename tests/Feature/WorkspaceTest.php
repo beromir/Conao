@@ -1,5 +1,6 @@
 <?php
 
+use App\Http\Middleware\HandleInertiaRequests;
 use App\Models\Archive;
 use App\Models\Task;
 use App\Models\TaskList;
@@ -192,41 +193,80 @@ test('viewing a bookmarked task list in another owned workspace switches active 
     expect(session(WorkspaceContext::SESSION_KEY))->toBe($work->id);
 });
 
-test('inertia workspace transitions force a full location visit so browser back cannot restore stale history', function () {
+test('inertia workspace transitions use SPA redirects and refresh scoped props without full page reloads', function () {
     $user = User::factory()->create();
     $personal = Workspace::factory()->for($user)->create(['title' => 'Personal']);
     $work = Workspace::factory()->for($user)->create(['title' => 'Work']);
+    createTaskListFor($personal, 'Home');
     $workList = createTaskListFor($work, 'Roadmap');
 
-    $this->actingAs($user)
-        ->withSession([WorkspaceContext::SESSION_KEY => $personal->id])
-        ->withHeader('X-Inertia', 'true')
-        ->post(route('workspaces.switch', $work))
-        ->assertStatus(409)
-        ->assertHeader('X-Inertia-Location', route('inbox'));
+    $version = app(HandleInertiaRequests::class)->version(request()) ?? '';
 
     $this->actingAs($user)
         ->withSession([WorkspaceContext::SESSION_KEY => $personal->id])
         ->withHeader('X-Inertia', 'true')
+        ->withHeader('X-Inertia-Version', $version)
+        ->withHeader('X-Inertia-Except-Once-Props', "taskLists:{$personal->id}")
+        ->post(route('workspaces.switch', $work))
+        ->assertRedirect(route('inbox'));
+
+    $this->actingAs($user)
+        ->withHeader('X-Inertia', 'true')
+        ->withHeader('X-Inertia-Version', $version)
+        ->withHeader('X-Inertia-Except-Once-Props', "taskLists:{$personal->id}")
+        ->get(route('inbox'))
+        ->assertOk()
+        ->assertJsonPath('encryptHistory', true)
+        ->assertJsonPath('clearHistory', true)
+        ->assertJsonPath('props.currentWorkspace.id', $work->id)
+        ->assertJsonCount(1, 'props.taskLists')
+        ->assertJsonPath('props.taskLists.0.id', $workList->id);
+
+    $this->actingAs($user)
+        ->withSession([WorkspaceContext::SESSION_KEY => $personal->id])
+        ->withHeader('X-Inertia', 'true')
+        ->withHeader('X-Inertia-Version', $version)
         ->post(route('workspaces.store'), ['title' => 'Side Project'])
-        ->assertStatus(409)
-        ->assertHeader('X-Inertia-Location', route('inbox'));
+        ->assertRedirect(route('inbox'));
 
     $sideProject = $user->workspaces()->where('title', 'Side Project')->firstOrFail();
 
     $this->actingAs($user)
+        ->withHeader('X-Inertia', 'true')
+        ->withHeader('X-Inertia-Version', $version)
+        ->get(route('inbox'))
+        ->assertOk()
+        ->assertJsonPath('clearHistory', true)
+        ->assertJsonPath('props.currentWorkspace.id', $sideProject->id);
+
+    $this->actingAs($user)
         ->withSession([WorkspaceContext::SESSION_KEY => $sideProject->id])
         ->withHeader('X-Inertia', 'true')
+        ->withHeader('X-Inertia-Version', $version)
         ->delete(route('workspaces.destroy', $sideProject))
-        ->assertStatus(409)
-        ->assertHeader('X-Inertia-Location', route('inbox'));
+        ->assertStatus(303)
+        ->assertHeader('Location', route('inbox'));
+
+    $this->actingAs($user)
+        ->withHeader('X-Inertia', 'true')
+        ->withHeader('X-Inertia-Version', $version)
+        ->get(route('inbox'))
+        ->assertOk()
+        ->assertJsonPath('clearHistory', true);
 
     $this->actingAs($user)
         ->withSession([WorkspaceContext::SESSION_KEY => $personal->id])
         ->withHeader('X-Inertia', 'true')
+        ->withHeader('X-Inertia-Version', $version)
+        ->withHeader('X-Inertia-Except-Once-Props', "taskLists:{$personal->id}")
         ->get(route('taskLists.show', $workList))
-        ->assertStatus(409)
-        ->assertHeader('X-Inertia-Location', route('taskLists.show', $workList));
+        ->assertOk()
+        ->assertJsonPath('encryptHistory', true)
+        ->assertJsonPath('clearHistory', true)
+        ->assertJsonPath('props.currentWorkspace.id', $work->id)
+        ->assertJsonPath('props.taskList.id', $workList->id)
+        ->assertJsonCount(1, 'props.taskLists')
+        ->assertJsonPath('props.taskLists.0.id', $workList->id);
 });
 
 test('deleting a non-current workspace from one of its list pages redirects safely to inbox instead of 404ing', function () {
@@ -240,8 +280,8 @@ test('deleting a non-current workspace from one of its list pages redirects safe
         ->from(route('taskLists.show', $workList))
         ->withHeader('X-Inertia', 'true')
         ->delete(route('workspaces.destroy', $work))
-        ->assertStatus(409)
-        ->assertHeader('X-Inertia-Location', route('inbox'));
+        ->assertStatus(303)
+        ->assertHeader('Location', route('inbox'));
 
     expect(Workspace::find($work->id))->toBeNull()
         ->and(session(WorkspaceContext::SESSION_KEY))->toBe($personal->id);

@@ -4,6 +4,18 @@
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
 
+    <script>
+        (() => {
+            try {
+                const settings = JSON.parse(localStorage.getItem('settings') || '{}');
+                const theme = settings.theme ?? 'system';
+                const isDark = theme === 'dark' || (theme === 'system' && window.matchMedia('(prefers-color-scheme: dark)').matches);
+                document.documentElement.classList.toggle('dark', isDark);
+                document.documentElement.style.colorScheme = isDark ? 'dark' : 'light';
+            } catch {}
+        })();
+    </script>
+
     <link rel="icon" type="image/png" href="/icons/favicon-96x96.png" sizes="96x96">
     <link rel="icon" type="image/svg+xml" href="/icons/favicon.svg">
     <link rel="shortcut icon" href="/icons/favicon.ico">

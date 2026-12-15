@@ -28,6 +28,7 @@
     $effect(() => {
         if (lastWorkspaceId !== null && currentWorkspaceId !== lastWorkspaceId) {
             taskEditor.resetAll();
+            mobileMenu?.hide();
         }
         lastWorkspaceId = currentWorkspaceId;
     });
