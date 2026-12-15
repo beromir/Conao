@@ -20,6 +20,7 @@ class TaskEditorStore {
     drawerTask = $state<Task | null>(null);
     draftTarget = $state<DraftTarget | null>(null);
     draftPersistedId = $state<number | null>(null);
+    draftKey = $state(0);
 
     private inlineFlush: FlushHandler | null = null;
     private drawerFlush: FlushHandler | null = null;
@@ -69,6 +70,7 @@ class TaskEditorStore {
         this.openTaskId = null;
         this.draftPersistedId = null;
         this.draftTarget = target;
+        this.draftKey++;
     }
 
     markDraftPersisted(taskId: number) {

@@ -32,7 +32,9 @@
 {#if openTasks.length > 0 || isDraftHere || showEmptyState}
     <ul>
         {#if isDraftHere && taskEditor.draftTarget}
-            <TaskInlineEditor draftTarget={taskEditor.draftTarget} />
+            {#key taskEditor.draftKey}
+                <TaskInlineEditor draftTarget={taskEditor.draftTarget} />
+            {/key}
         {/if}
 
         {#each openTasks as task (task.id)}
