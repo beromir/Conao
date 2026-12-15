@@ -14,7 +14,7 @@ use Laravel\Mcp\Server\Tool;
 use Laravel\Mcp\Server\Tools\Annotations\IsIdempotent;
 
 #[Name('change_task_state')]
-#[Description('Change a task state to open, closed, or canceled inside the authorized Conao workspace.')]
+#[Description('Change a task state to open or closed inside the authorized Conao workspace.')]
 #[IsIdempotent]
 class ChangeTaskStateTool extends Tool
 {
@@ -35,7 +35,7 @@ class ChangeTaskStateTool extends Tool
 
         $validated = $request->validate([
             'task_id' => ['required', 'integer'],
-            'state' => ['required', 'string', 'in:open,closed,canceled'],
+            'state' => ['required', 'string', 'in:open,closed'],
         ]);
 
         $task = $this->findWorkspaceTask($scope->workspace(), (int) $validated['task_id']);
@@ -63,7 +63,7 @@ class ChangeTaskStateTool extends Tool
                 ->description('The ID of the task.')
                 ->required(),
             'state' => $schema->string()
-                ->enum(['open', 'closed', 'canceled'])
+                ->enum(['open', 'closed'])
                 ->description('Target state for the task.')
                 ->required(),
         ];

@@ -263,6 +263,10 @@ test('read tools return only data belonging to the scoped workspace', function (
         ->assertSee('"has_more":false');
 
     ConaoServer::actingAs($user)
+        ->tool(ListTasksTool::class, ['state' => 'canceled'])
+        ->assertHasErrors();
+
+    ConaoServer::actingAs($user)
         ->tool(GetTaskTool::class, ['task_id' => $workTask->id])
         ->assertHasErrors(["Task [{$workTask->id}] was not found in this workspace."]);
 });
@@ -360,7 +364,14 @@ test('write tools create, update, move, change state, and toggle checklist items
         ])
         ->assertHasErrors(["Task list [{$workList->id}] was not found in this workspace."]);
 
-    // Change state
+    // Change state (and reject unsupported canceled state)
+    ConaoServer::actingAs($user)
+        ->tool(ChangeTaskStateTool::class, [
+            'task_id' => $created->id,
+            'state' => 'canceled',
+        ])
+        ->assertHasErrors();
+
     ConaoServer::actingAs($user)
         ->tool(ChangeTaskStateTool::class, [
             'task_id' => $created->id,

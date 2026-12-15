@@ -36,7 +36,7 @@ class ListTasksTool extends Tool
             'view' => ['nullable', 'string', 'in:inbox,today,upcoming,closed,all'],
             'task_list_id' => ['nullable', 'integer'],
             'task_list_group_id' => ['nullable', 'integer'],
-            'state' => ['nullable', 'string', 'in:open,closed,canceled'],
+            'state' => ['nullable', 'string', 'in:open,closed'],
             'search' => ['nullable', 'string', 'max:255'],
             'limit' => ['nullable', 'integer', 'min:1', 'max:100'],
             'offset' => ['nullable', 'integer', 'min:0'],
@@ -139,7 +139,7 @@ class ListTasksTool extends Tool
             'task_list_group_id' => $schema->integer()
                 ->description('Filter tasks belonging to a specific task list group.'),
             'state' => $schema->string()
-                ->enum(['open', 'closed', 'canceled'])
+                ->enum(['open', 'closed'])
                 ->description('Filter by task state.'),
             'search' => $schema->string()
                 ->description('Case-insensitive substring search across task title and notes.'),
