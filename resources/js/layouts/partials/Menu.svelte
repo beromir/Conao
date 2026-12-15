@@ -152,7 +152,7 @@
 
             <DropdownDivider />
 
-            <DropdownItem onclick={handleLogout} color="error"><ArrowRightStartOnRectangle /> Logout</DropdownItem>
+            <DropdownItem onclick={handleLogout} color="danger"><ArrowRightStartOnRectangle /> Logout</DropdownItem>
         </Dropdown>
     </SidebarFooter>
 </Sidebar>

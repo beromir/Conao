@@ -19,7 +19,7 @@
     let mobileMenu: Drawer;
 
     function handleMobileMenuButtonClick(): void {
-        mobileMenu.open ? mobileMenu.hide() : mobileMenu.show();
+        mobileMenu.toggle();
     }
 </script>
 

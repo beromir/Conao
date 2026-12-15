@@ -1,22 +1,17 @@
 <script lang="ts">
-    import { onMount } from 'svelte';
     import type { Snippet } from 'svelte';
     import { join } from '@/utils';
     import type { SvelteHTMLElements } from 'svelte/elements';
+    import { setFieldId } from '@/components/solior/field';
 
-    let { id, children, ...props }: { id: string; children: Snippet } & SvelteHTMLElements['div'] = $props();
-    let field: HTMLDivElement;
+    let { id, children, ...props }: { id?: string; children: Snippet<[string]> } & SvelteHTMLElements['div'] = $props();
 
     const uniqueId = $props.id();
-    const fieldId = uniqueId + '-' + id;
+    const fieldId = $derived(id ? `${uniqueId}-${id}` : uniqueId);
 
-    onMount(() => {
-        field.querySelector('label')?.setAttribute('for', fieldId);
-        field.querySelector('input')?.setAttribute('id', fieldId);
-        field.querySelector('textarea')?.setAttribute('id', fieldId);
-    });
+    setFieldId(() => fieldId);
 </script>
 
-<div bind:this={field} class={join('group *:[label]:pb-2', props.class)}>
-    {@render children?.()}
+<div {...props} class={join('group *:[label]:pb-2', props.class)}>
+    {@render children?.(fieldId)}
 </div>

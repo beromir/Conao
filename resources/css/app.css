@@ -72,6 +72,10 @@
     padding-block: calc(--spacing(1.5) - 0.5px);
 }
 
+@utility control {
+    @apply border border-neutral-900/15 bg-white bg-clip-padding shadow-xs dark:border-white/10 dark:bg-white/5 dark:shadow-control-dark;
+}
+
 @utility focus-outline {
     outline-width: 1.5px;
     outline-style: solid;

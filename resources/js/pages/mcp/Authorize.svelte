@@ -68,20 +68,23 @@
 
         <FieldGroup>
             <Field id="workspace-id">
-                <Label>Workspace</Label>
-                <p class="text-xs text-neutral-600 dark:text-neutral-400">
-                    This client will only be able to access tasks, lists, and groups inside this workspace.
-                </p>
-                <select
-                    name="workspace_id"
-                    bind:value={selectedWorkspaceId}
-                    required
-                    class="mt-1 block w-full rounded-md bg-white px-3 py-2 text-sm text-neutral-900 shadow-xs ring ring-neutral-300 focus:outline-2 focus:outline-offset-2 focus:outline-neutral-900 dark:bg-neutral-900 dark:text-white dark:ring-neutral-700 dark:focus:outline-neutral-50"
-                >
-                    {#each workspaces as workspace (workspace.id)}
-                        <option value={workspace.id}>{workspace.title}</option>
-                    {/each}
-                </select>
+                {#snippet children(id?: string)}
+                    <Label>Workspace</Label>
+                    <p class="text-xs text-neutral-600 dark:text-neutral-400">
+                        This client will only be able to access tasks, lists, and groups inside this workspace.
+                    </p>
+                    <select
+                        {id}
+                        name="workspace_id"
+                        bind:value={selectedWorkspaceId}
+                        required
+                        class="mt-1 block w-full rounded-md bg-white px-3 py-2 text-sm text-neutral-900 shadow-xs ring ring-neutral-300 focus:outline-2 focus:outline-offset-2 focus:outline-neutral-900 dark:bg-neutral-900 dark:text-white dark:ring-neutral-700 dark:focus:outline-neutral-50"
+                    >
+                        {#each workspaces as workspace (workspace.id)}
+                            <option value={workspace.id}>{workspace.title}</option>
+                        {/each}
+                    </select>
+                {/snippet}
             </Field>
 
             <fieldset>

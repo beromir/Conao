@@ -49,7 +49,7 @@
                 <PencilSquare />
                 Edit
             </DropdownItem>
-            <DropdownItem onclick={handleDelete} color="error">
+            <DropdownItem onclick={handleDelete} color="danger">
                 <Trash />
                 Delete
             </DropdownItem>

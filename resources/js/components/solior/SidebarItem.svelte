@@ -13,9 +13,8 @@
     }: {
         href?: string;
         current?: boolean;
-        type?: HTMLButtonAttributes['type'];
         children: Snippet;
-    } = $props();
+    } & HTMLButtonAttributes = $props();
 
     const className = $derived(
         join(
@@ -25,10 +24,13 @@
             props.class,
         ),
     );
+
+    // Inertia's Link types its callbacks without the event, so button handlers don't fit its props.
+    const linkProps = $derived(props as Record<string, unknown>);
 </script>
 
 {#if href}
-    <Link {href} prefetch {...props} class={className}>
+    <Link {href} prefetch {...linkProps} class={className}>
         {@render children()}
     </Link>
 {:else}

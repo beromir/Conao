@@ -1,16 +1,15 @@
 <script lang="ts">
-    import { onMount } from 'svelte';
     import type { Snippet } from 'svelte';
+    import { setFieldId } from '@/components/solior/field';
 
-    let { id, children }: { id: string; children: Snippet } = $props();
-    let field: HTMLDivElement;
+    let { id, children }: { id?: string; children: Snippet } = $props();
 
-    onMount(() => {
-        field.querySelector('label').setAttribute('for', id);
-        field.querySelector('input').setAttribute('id', id);
-    });
+    const uniqueId = $props.id();
+    const fieldId = $derived(id ? `${uniqueId}-${id}` : uniqueId);
+
+    setFieldId(() => fieldId);
 </script>
 
-<div bind:this={field} class="flex items-center gap-x-3 [&>label]:font-normal!">
+<div class="flex items-center gap-x-3 [&>label]:font-normal!">
     {@render children?.()}
 </div>

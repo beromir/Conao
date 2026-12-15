@@ -16,14 +16,14 @@
         children: Snippet;
     } & HTMLButtonAttributes = $props();
 
-    const colorClass = join(
-        color === 'neutral' && !plain
-            ? 'border border-neutral-900/15 bg-white bg-clip-padding shadow-xs hover:bg-neutral-100/60 dark:border-white/10 dark:bg-white/5 dark:shadow-control-dark dark:hover:bg-white/9'
-            : '',
-        color === 'primary' && !plain
-            ? 'border border-transparent bg-neutral-900 text-white hover:bg-neutral-900/90 dark:bg-neutral-50 dark:text-neutral-900 dark:hover:bg-neutral-200'
-            : '',
-        plain ? 'hover:bg-neutral-900/4 dark:hover:bg-white/6' : '',
+    const colorClass = $derived(
+        join(
+            color === 'neutral' && !plain ? 'control hover:bg-neutral-100/60 dark:hover:bg-white/9' : '',
+            color === 'primary' && !plain
+                ? 'border border-transparent bg-neutral-900 text-white hover:bg-neutral-900/90 dark:bg-neutral-50 dark:text-neutral-900 dark:hover:bg-neutral-200'
+                : '',
+            plain ? 'hover:bg-neutral-900/4 dark:hover:bg-white/6' : '',
+        ),
     );
 </script>
 

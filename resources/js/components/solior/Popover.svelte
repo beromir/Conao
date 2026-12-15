@@ -1,5 +1,6 @@
 <script lang="ts">
     import type { Snippet } from 'svelte';
+    import type { HTMLAttributes } from 'svelte/elements';
 
     let {
         id,
@@ -11,12 +12,12 @@
         ...props
     }: {
         id: string;
-        position: string;
-        gap: number;
-        fullWidth: boolean;
-        closeOnClick: boolean;
+        position?: string;
+        gap?: number;
+        fullWidth?: boolean;
+        closeOnClick?: boolean;
         children: Snippet;
-    } = $props();
+    } & HTMLAttributes<HTMLDivElement> = $props();
 
     let popover: HTMLDivElement;
 

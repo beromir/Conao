@@ -139,7 +139,7 @@
         </Button>
 
         <Dropdown id={`${uniqueId}-options`}>
-            <DropdownItem onclick={() => deleteTask(task)} color="error">
+            <DropdownItem onclick={() => deleteTask(task)} color="danger">
                 <Trash /> Delete
             </DropdownItem>
         </Dropdown>

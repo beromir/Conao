@@ -22,6 +22,10 @@
         drawer.close();
     }
 
+    export function toggle() {
+        drawer.open ? hide() : show();
+    }
+
     function handleClick(e: Event) {
         const target = e.target as HTMLElement;
 

@@ -1,27 +1,19 @@
 <script lang="ts">
-    import type { HTMLInputAttributes, HTMLInputTypeAttribute } from 'svelte/elements';
+    import type { HTMLInputAttributes } from 'svelte/elements';
     import { join } from '@/utils';
+    import { getFieldId } from '@/components/solior/field';
+    import { textControl } from '@/components/solior/textControl';
 
     let {
         type = 'text',
         value = $bindable(''),
+        invalid = false,
         ...props
     }: {
-        type: HTMLInputTypeAttribute;
-        value: string;
+        invalid?: boolean;
     } & HTMLInputAttributes = $props();
+
+    const fieldId = getFieldId();
 </script>
 
-<input
-    {type}
-    bind:value
-    {...props}
-    class={join(
-        'block w-full rounded-md border border-neutral-900/15 bg-white bg-clip-padding px-3 py-1.5 text-base shadow-xs',
-        'group-hover:border-neutral-900/35 hover:border-neutral-900/35 focus:input-focus-border focus:border-neutral-600 focus:outline-none dark:focus:border-neutral-400',
-        'sm:text-sm/6',
-        'placeholder:text-neutral-600 dark:border-white/10 dark:bg-white/5 dark:shadow-control-dark dark:placeholder:text-neutral-400',
-        'dark:group-hover:border-white/25 dark:hover:border-white/25',
-        props.class,
-    )}
-/>
+<input id={fieldId?.()} {type} bind:value aria-invalid={invalid || undefined} {...props} class={join(...textControl, props.class)} />
