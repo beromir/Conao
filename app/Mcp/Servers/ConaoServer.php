@@ -26,7 +26,7 @@ use Laravel\Mcp\Server\Attributes\Name;
 use Laravel\Mcp\Server\Attributes\Version;
 
 #[Name('Conao')]
-#[Version('1.0.0')]
+#[Version('1.1.0')]
 #[Instructions('Interact with tasks, lists, and groups inside the authorized Conao workspace. Every read and write is strictly scoped to that single workspace. Call get_workspace or list_task_lists first to discover available list and group IDs.')]
 class ConaoServer extends Server
 {
