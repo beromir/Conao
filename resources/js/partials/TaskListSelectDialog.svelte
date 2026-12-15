@@ -57,6 +57,7 @@
 
     function reset() {
         dialog.hide();
+        dispatchCustomEvent('taskLists.closed');
 
         selectedTaskListId = null;
         disabledTaskListId = null;

@@ -4,6 +4,6 @@
     let { children }: { children: Snippet } = $props();
 </script>
 
-<main class="container mt-12">
+<main class="container mt-5 md:mt-12">
     {@render children()}
 </main>

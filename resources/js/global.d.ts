@@ -8,13 +8,12 @@ declare global {
 
     interface WindowEventMap {
         'taskLists.selected': CustomEvent<number | null>;
+        'taskLists.closed': CustomEvent<void>;
     }
 }
 
 declare module 'svelte/elements' {
     export interface SvelteWindowAttributes {
-        'ontasks.create'?: (event: CustomEvent<Task>) => void;
-        'ontasks.edit'?: (event: CustomEvent<Task>) => void;
         'ontasks.move'?: (event: CustomEvent<DragEvent>) => void;
         'ontaskLists.create'?: (event: CustomEvent) => void;
         'ontaskLists.edit'?: (event: CustomEvent<TaskList>) => void;

@@ -4,11 +4,11 @@
     import type { SvelteHTMLElements } from 'svelte/elements';
     import { join } from '@/utils';
 
-    let { taskListGroups, ...props }: { taskListGroups: TaskListGroupType[] } & SvelteHTMLElements['div'] = $props();
+    let { taskListGroups, listTitle, ...props }: { taskListGroups: TaskListGroupType[]; listTitle?: string } & SvelteHTMLElements['div'] = $props();
 </script>
 
-<div {...props} class={join('grid gap-5.5 md:grid-cols-2', props.class)}>
+<div {...props} class={join('grid grid-cols-[repeat(auto-fit,minmax(min(100%,26.25rem),1fr))] items-start gap-5.5', props.class)}>
     {#each taskListGroups as taskListGroup (taskListGroup.id)}
-        <TaskListGroup {taskListGroup} />
+        <TaskListGroup {taskListGroup} {listTitle} />
     {/each}
 </div>

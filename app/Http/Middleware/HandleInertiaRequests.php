@@ -64,6 +64,9 @@ class HandleInertiaRequests extends Middleware
         $shared = parent::share($request);
         $shared['appName'] = Inertia::once(fn () => config('app.name'));
         $shared['mcpEnabled'] = fn () => (bool) config('conao.mcp.enabled');
+        $shared['flash'] = [
+            'createdTaskId' => fn () => $request->session()->get('createdTaskId'),
+        ];
 
         if ($request->user()) {
             $workspace = $this->workspaceContext->resolve($request);

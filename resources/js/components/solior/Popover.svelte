@@ -21,6 +21,10 @@
 
     let popover: HTMLDivElement;
 
+    export function hide() {
+        popover?.hidePopover();
+    }
+
     function getGap(): string {
         switch (position) {
             case 'top-start':

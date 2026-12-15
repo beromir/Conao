@@ -10,6 +10,7 @@
     import TaskList from '@/components/TaskList.svelte';
     import type { Task, TaskList as TaskListType, TaskListGroup } from '@/types';
     import EllipsisHorizontal from '@/icons/20/solid/EllipsisHorizontal.svelte';
+    import Plus from '@/icons/16/solid/Plus.svelte';
     import Button from '@/components/solior/Button.svelte';
     import Dropdown from '@/components/solior/Dropdown.svelte';
     import Header from '@/components/solior/Header.svelte';
@@ -23,11 +24,15 @@
     import Main from '@/layouts/partials/Main.svelte';
     import { router } from '@inertiajs/svelte';
     import { dispatchCustomEvent, refreshTaskLists } from '@/utils';
+    import { taskEditor } from '@/stores/taskEditor.svelte';
+    import { Model } from '@/enums';
     import ArchiveBoxXMark from '@/icons/16/solid/ArchiveBoxXMark.svelte';
     import TaskListGroups from '@/components/TaskListGroups.svelte';
     import { handleMoveEvent } from '@/events/moveEvent';
 
     let { taskList, tasks, taskListGroups }: { taskList: TaskListType; tasks: Task[]; taskListGroups: TaskListGroup[] } = $props();
+
+    const hasRootTasksOrDraft = $derived(tasks.length > 0 || taskEditor.isDraftIn(taskList.id, Model.TaskList));
 
     function handleMergeInto() {
         dispatchCustomEvent('taskLists.select', {
@@ -93,9 +98,31 @@
 <svelte:window ontasks.move={(event) => handleMoveEvent(event.detail, taskList)} />
 
 <Header heading={taskList.title}>
-    <Button plain popovertarget="header-actions" class="-my-1 -mr-1.5">
-        <EllipsisHorizontal />
-    </Button>
+    <div class="-my-1 -mr-1.5 flex items-center gap-1">
+        {#if !taskList.isArchived}
+            <Button
+                plain
+                data-new-task-trigger
+                aria-label="New task"
+                onclick={() =>
+                    taskEditor.startCreate({
+                        parentListId: taskList.id,
+                        parentListType: Model.TaskList,
+                        listTitle: taskList.title,
+                        groupTitle: null,
+                        taskListId: taskList.id,
+                    })}
+                class="gap-x-2 md:px-3"
+            >
+                <Plus class="size-4.5 md:size-3.5" />
+                <span class="hidden md:inline">New task</span>
+            </Button>
+        {/if}
+
+        <Button plain popovertarget="header-actions" aria-label="List actions">
+            <EllipsisHorizontal />
+        </Button>
+    </div>
 
     <Dropdown id="header-actions" position="bottom-end">
         {#if !taskList.isArchived}
@@ -132,7 +159,9 @@
 </Header>
 
 <Main>
-    <TaskList {tasks} {taskList} showNewTaskForm={!taskList.isArchived} showEmptyState={!taskListGroups} />
+    <TaskList {tasks} {taskList} showEmptyState={taskListGroups.length === 0} />
 
-    <TaskListGroups {taskListGroups} class="mt-15.5" />
+    {#if taskListGroups.length > 0}
+        <TaskListGroups {taskListGroups} listTitle={taskList.title} class={hasRootTasksOrDraft ? 'mt-10' : 'md:mt-3.5'} />
+    {/if}
 </Main>
