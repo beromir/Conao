@@ -9,7 +9,7 @@
         color = 'neutral',
         children,
     }: {
-        onclick?: () => void;
+        onclick?: (event: MouseEvent) => void;
         href?: string;
         color?: 'neutral' | 'danger';
         children: Snippet;
@@ -29,7 +29,8 @@
 </script>
 
 {#if href}
-    <Link {href} {onclick} class={className}>{@render children?.()}</Link>
+    <!-- Link types onclick without the event, but forwards it to the anchor. -->
+    <Link {href} onclick={onclick as (() => void) | undefined} class={className}>{@render children?.()}</Link>
 {:else}
     <button type="button" {onclick} class={className}>
         {@render children?.()}

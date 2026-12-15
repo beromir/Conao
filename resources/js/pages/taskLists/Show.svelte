@@ -15,6 +15,7 @@
     import Dropdown from '@/components/solior/Dropdown.svelte';
     import Header from '@/components/solior/Header.svelte';
     import DropdownItem from '@/components/solior/DropdownItem.svelte';
+    import CopyForMcpItem from '@/components/CopyForMcpItem.svelte';
     import PencilSquare from '@/icons/16/solid/PencilSquare.svelte';
     import Trash from '@/icons/16/solid/Trash.svelte';
     import ArchiveBoxArrowDown from '@/icons/16/solid/ArchiveBoxArrowDown.svelte';
@@ -149,6 +150,8 @@
                 Unarchive
             </DropdownItem>
         {/if}
+
+        <CopyForMcpItem item={taskList} />
 
         <DropdownDivider />
         <DropdownItem onclick={handleDelete} color="danger">

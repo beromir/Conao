@@ -11,6 +11,7 @@
     import { backgroundRequest } from '@/utils/backgroundSave';
     import { Model } from '@/enums';
     import TaskChecklist from '@/components/TaskChecklist.svelte';
+    import CopyForMcpItem from '@/components/CopyForMcpItem.svelte';
     import Checkbox from '@/components/solior/Checkbox.svelte';
     import DateChip from '@/components/solior/DateChip.svelte';
     import Dropdown from '@/components/solior/Dropdown.svelte';
@@ -361,6 +362,9 @@
                 </button>
 
                 <Dropdown id={`${uniqueId}-task-inline-options`} position="bottom-end">
+                    {#if effectiveTaskId !== null}
+                        <CopyForMcpItem item={{ id: effectiveTaskId, type: Model.Task, title: draft.title }} />
+                    {/if}
                     <DropdownItem onclick={handleDelete} color="danger">
                         <Trash />
                         Delete task

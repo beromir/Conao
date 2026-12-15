@@ -14,6 +14,7 @@
     import DateChip from '@/components/solior/DateChip.svelte';
     import Dropdown from '@/components/solior/Dropdown.svelte';
     import DropdownItem from '@/components/solior/DropdownItem.svelte';
+    import CopyForMcpItem from '@/components/CopyForMcpItem.svelte';
     import ChevronRight from '@/icons/16/solid/ChevronRight.svelte';
     import ChevronUpDown from '@/icons/16/solid/ChevronUpDown.svelte';
     import EllipsisHorizontal from '@/icons/16/solid/EllipsisHorizontal.svelte';
@@ -282,6 +283,7 @@
                     <FolderArrowDown />
                     Move to…
                 </DropdownItem>
+                <CopyForMcpItem item={{ ...task, title: draft.title || task.title }} />
                 <DropdownItem onclick={handleDeleteTask} color="danger">
                     <Trash />
                     Delete task

@@ -77,6 +77,8 @@ To enable it, add `CONAO_MCP_ENABLED=true` to the `environment` list in your `co
 
 Connect any OAuth-capable MCP client to `<APP_URL>/mcp` and choose which workspace and permission level (read-only or read & write) to grant during authorization. Connected clients can be managed and revoked under **Settings → MCP**.
 
+To point an assistant at something specific, use **Copy for MCP** in the ⋯ menu of a task, list or group. It copies a reference with the ID the MCP tools expect, such as `Conao task "Fix login" (task_id: 42)`, to paste into the chat.
+
 ## License
 
 [MIT](LICENSE)
