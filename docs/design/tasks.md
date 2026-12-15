@@ -13,3 +13,4 @@
 - **The drawer keeps a close button.** It is docked, so there is no outside to click on desktop.
 - **On phones the drawer is a sheet**, like every dialog there (see the README).
 - **New tasks are created in place.** New task in the list header and the + on a group open an empty editor at the top. Adding is the most frequent action, so it gets no form and no dialog.
+- **Enter in a new task's title starts the next one.** The task is saved and a fresh editor opens in the same place, so a run of tasks is typed without reaching for +. On an existing task, Enter saves and closes it.

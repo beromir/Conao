@@ -222,6 +222,25 @@
         taskEditor.openDrawer(buildTaskSnapshot(effectiveTaskId), { skipInlineFlush: true });
     }
 
+    function handleTitleKeydown(event: KeyboardEvent) {
+        if (event.key !== 'Enter' || event.isComposing) {
+            return;
+        }
+
+        event.preventDefault();
+
+        if (!draft.canPersist) {
+            return;
+        }
+
+        if (task === null && draftTarget) {
+            taskEditor.startCreate({ ...draftTarget });
+            return;
+        }
+
+        taskEditor.closeInline();
+    }
+
     function handleDocumentClick(event: MouseEvent) {
         const target = event.target as HTMLElement | null;
         if (!target || !editorEl) {
@@ -302,7 +321,7 @@
                 placeholder="Task title"
                 aria-label="Task title"
                 oninput={draft.scheduleSave}
-                onkeydown={draft.handleTitleKeydown}
+                onkeydown={handleTitleKeydown}
                 class="grow resize-none bg-transparent text-base/6 text-neutral-900 placeholder:text-neutral-400 focus:outline-none dark:text-neutral-50 dark:placeholder:text-neutral-500"
             ></textarea>
 
