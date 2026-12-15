@@ -182,25 +182,6 @@ trait InteractsWithWorkspaceScope
         return $task ?? Response::error("Task [{$taskId}] was not found in this workspace.");
     }
 
-    protected function taskListCreatesCycle(Workspace $workspace, TaskList $taskList, TaskList $candidateParent): bool
-    {
-        $visited = [$taskList->id];
-        $cursor = $candidateParent;
-
-        while ($cursor !== null) {
-            if (in_array($cursor->id, $visited, true)) {
-                return true;
-            }
-
-            $visited[] = $cursor->id;
-            $cursor = $cursor->parent_task_list_id
-                ? TaskList::forWorkspace($workspace)->find($cursor->parent_task_list_id)
-                : null;
-        }
-
-        return false;
-    }
-
     protected function normalizeDate(?string $value): ?string
     {
         if ($value === null || $value === '') {

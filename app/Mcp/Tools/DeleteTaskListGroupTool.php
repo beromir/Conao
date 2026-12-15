@@ -3,7 +3,7 @@
 namespace App\Mcp\Tools;
 
 use App\Mcp\Tools\Concerns\InteractsWithWorkspaceScope;
-use App\Models\Task;
+use App\Models\TaskList;
 use Illuminate\Contracts\JsonSchema\JsonSchema;
 use Illuminate\JsonSchema\Types\Type;
 use Illuminate\Support\Facades\DB;
@@ -50,22 +50,17 @@ class DeleteTaskListGroupTool extends Tool
         $taskList = $group->taskList;
 
         $movedTasksCount = DB::transaction(function () use ($group, $taskList): int {
-            $tasks = $group->tasks()->get();
-
-            /** @var Task $task */
-            foreach ($tasks as $task) {
-                if ($taskList) {
-                    $task->parentList()->associate($taskList);
-                } else {
-                    $task->parentList()->dissociate();
-                }
-
-                $task->save();
-            }
+            $movedTasksCount = $group->tasks()->update($taskList ? [
+                'parent_list_type' => TaskList::class,
+                'parent_list_id' => $taskList->id,
+            ] : [
+                'parent_list_type' => null,
+                'parent_list_id' => null,
+            ]);
 
             $group->delete();
 
-            return $tasks->count();
+            return $movedTasksCount;
         });
 
         return Response::structured([

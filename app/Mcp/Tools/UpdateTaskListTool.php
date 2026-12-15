@@ -56,7 +56,7 @@ class UpdateTaskListTool extends Tool
                     return $parentList;
                 }
 
-                if ($this->taskListCreatesCycle($workspace, $list, $parentList)) {
+                if ($list->createsCycleWith($parentList)) {
                     return Response::error('Cannot set parent_task_list_id because it would create a circular hierarchy.');
                 }
 

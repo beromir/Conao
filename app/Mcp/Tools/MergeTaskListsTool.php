@@ -3,7 +3,6 @@
 namespace App\Mcp\Tools;
 
 use App\Mcp\Tools\Concerns\InteractsWithWorkspaceScope;
-use App\Models\Task;
 use App\Models\TaskList;
 use Illuminate\Contracts\JsonSchema\JsonSchema;
 use Illuminate\JsonSchema\Types\Type;
@@ -61,13 +60,9 @@ class MergeTaskListsTool extends Tool
         $sourceId = $source->id;
 
         [$movedTasksCount, $movedGroupsCount] = DB::transaction(function () use ($workspace, $source, $target): array {
-            $directTasks = $source->tasks()->get();
-
-            /** @var Task $task */
-            foreach ($directTasks as $task) {
-                $task->parentList()->associate($target);
-                $task->save();
-            }
+            $movedTasksCount = $source->tasks()->update([
+                'parent_list_id' => $target->id,
+            ]);
 
             $movedGroupsCount = $source->taskListGroups()->update([
                 'task_list_id' => $target->id,
@@ -80,7 +75,7 @@ class MergeTaskListsTool extends Tool
             $source->unarchive();
             $source->delete();
 
-            return [$directTasks->count(), $movedGroupsCount];
+            return [$movedTasksCount, $movedGroupsCount];
         });
 
         $target->refresh();

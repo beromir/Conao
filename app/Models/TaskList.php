@@ -53,6 +53,25 @@ class TaskList extends Model
         return $this->hasMany(TaskListGroup::class);
     }
 
+    public function createsCycleWith(TaskList $candidateParent): bool
+    {
+        $visited = [$this->id];
+        $cursor = $candidateParent;
+
+        while ($cursor !== null) {
+            if (in_array($cursor->id, $visited, true)) {
+                return true;
+            }
+
+            $visited[] = $cursor->id;
+            $cursor = $cursor->parent_task_list_id
+                ? self::where('workspace_id', $this->workspace_id)->find($cursor->parent_task_list_id)
+                : null;
+        }
+
+        return false;
+    }
+
     public function getData(array $additionalData = []): array
     {
         return [

@@ -52,27 +52,20 @@ class DeleteTaskListTool extends Tool
 
         [$movedTasksCount, $deletedGroupsCount] = DB::transaction(function () use ($workspace, $list): array {
             $groupIds = $list->taskListGroups()->pluck('id');
-            $movedTasksCount = 0;
 
-            /** @var Task $task */
-            foreach ($list->tasks()->get() as $task) {
-                $task->parentList()->dissociate();
-                $task->save();
-                $movedTasksCount++;
-            }
+            $movedTasksCount = $list->tasks()->update([
+                'parent_list_type' => null,
+                'parent_list_id' => null,
+            ]);
 
             if ($groupIds->isNotEmpty()) {
-                $groupedTasks = Task::forWorkspace($workspace)
+                $movedTasksCount += Task::forWorkspace($workspace)
                     ->where('parent_list_type', TaskListGroup::class)
                     ->whereIn('parent_list_id', $groupIds)
-                    ->get();
-
-                /** @var Task $task */
-                foreach ($groupedTasks as $task) {
-                    $task->parentList()->dissociate();
-                    $task->save();
-                    $movedTasksCount++;
-                }
+                    ->update([
+                        'parent_list_type' => null,
+                        'parent_list_id' => null,
+                    ]);
 
                 $list->taskListGroups()->delete();
             }

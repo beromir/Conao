@@ -120,7 +120,7 @@ class TaskListController extends Controller
             $parent = TaskList::where('workspace_id', $taskList->workspace_id)
                 ->find($parentTaskListId);
 
-            if (! $parent || $this->createsCycle($taskList, $parent)) {
+            if (! $parent || $taskList->createsCycleWith($parent)) {
                 throw ValidationException::withMessages([
                     'parentTaskListId' => 'The selected parent list is invalid for this workspace.',
                 ]);
@@ -173,24 +173,5 @@ class TaskListController extends Controller
         $sourceTaskList->delete();
 
         return to_route('taskLists.show', $targetTaskList->id);
-    }
-
-    private function createsCycle(TaskList $taskList, TaskList $candidateParent): bool
-    {
-        $visited = [$taskList->id];
-        $cursor = $candidateParent;
-
-        while ($cursor !== null) {
-            if (in_array($cursor->id, $visited, true)) {
-                return true;
-            }
-
-            $visited[] = $cursor->id;
-            $cursor = $cursor->parent_task_list_id
-                ? TaskList::find($cursor->parent_task_list_id)
-                : null;
-        }
-
-        return false;
     }
 }
