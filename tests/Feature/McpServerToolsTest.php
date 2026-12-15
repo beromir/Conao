@@ -2,15 +2,20 @@
 
 use App\Mcp\Servers\ConaoServer;
 use App\Mcp\Tools\ChangeTaskStateTool;
+use App\Mcp\Tools\CreateTaskListGroupTool;
 use App\Mcp\Tools\CreateTaskTool;
+use App\Mcp\Tools\DeleteTaskListGroupTool;
 use App\Mcp\Tools\GetTaskTool;
 use App\Mcp\Tools\GetWorkspaceTool;
 use App\Mcp\Tools\ListTaskListsTool;
 use App\Mcp\Tools\ListTasksTool;
 use App\Mcp\Tools\MoveTaskTool;
 use App\Mcp\Tools\ToggleChecklistItemTool;
+use App\Mcp\Tools\UpdateTaskListGroupTool;
 use App\Mcp\Tools\UpdateTaskTool;
 use App\Models\Task;
+use App\Models\TaskList;
+use App\Models\TaskListGroup;
 use App\Models\User;
 use App\Models\Workspace;
 use App\Support\McpScope;
@@ -27,6 +32,8 @@ function bindMcpScope(Workspace $workspace, bool $canWrite): void
 test('read-only MCP scope exposes only read tools and blocks write tool execution', function () {
     $user = User::factory()->create();
     $workspace = Workspace::factory()->for($user)->create(['title' => 'Personal']);
+    $list = createTaskListFor($workspace, 'Home');
+    $group = createTaskListGroupFor($list, 'Kitchen');
 
     bindMcpScope($workspace, canWrite: false);
 
@@ -44,16 +51,33 @@ test('read-only MCP scope exposes only read tools and blocks write tool executio
             ChangeTaskStateTool::class,
             MoveTaskTool::class,
             ToggleChecklistItemTool::class,
+            CreateTaskListGroupTool::class,
+            UpdateTaskListGroupTool::class,
+            DeleteTaskListGroupTool::class,
         ]);
 
     ConaoServer::actingAs($user)
         ->tool(CreateTaskTool::class, ['title' => 'Blocked task'])
         ->assertHasErrors();
 
-    expect(Task::count())->toBe(0);
+    ConaoServer::actingAs($user)
+        ->tool(CreateTaskListGroupTool::class, ['title' => 'Blocked group', 'task_list_id' => $list->id])
+        ->assertHasErrors();
+
+    ConaoServer::actingAs($user)
+        ->tool(UpdateTaskListGroupTool::class, ['task_list_group_id' => $group->id, 'title' => 'Renamed'])
+        ->assertHasErrors();
+
+    ConaoServer::actingAs($user)
+        ->tool(DeleteTaskListGroupTool::class, ['task_list_group_id' => $group->id])
+        ->assertHasErrors();
+
+    expect(Task::count())->toBe(0)
+        ->and(TaskListGroup::count())->toBe(1)
+        ->and($group->fresh()->title)->toBe('Kitchen');
 });
 
-test('read-write MCP scope exposes all nine tools', function () {
+test('read-write MCP scope exposes all twelve tools', function () {
     $user = User::factory()->create();
     $workspace = Workspace::factory()->for($user)->create(['title' => 'Work']);
 
@@ -71,6 +95,9 @@ test('read-write MCP scope exposes all nine tools', function () {
             ChangeTaskStateTool::class,
             MoveTaskTool::class,
             ToggleChecklistItemTool::class,
+            CreateTaskListGroupTool::class,
+            UpdateTaskListGroupTool::class,
+            DeleteTaskListGroupTool::class,
         ]);
 });
 
@@ -275,4 +302,129 @@ test('write tools create, update, move, change state, and toggle checklist items
             'state' => 'closed',
         ])
         ->assertHasErrors(["Task [{$workTask->id}] was not found in this workspace."]);
+});
+
+test('group write tools create, update, move, and delete groups strictly within the scoped workspace', function () {
+    $user = User::factory()->create();
+    $personal = Workspace::factory()->for($user)->create(['title' => 'Personal']);
+    $work = Workspace::factory()->for($user)->create(['title' => 'Work']);
+
+    $homeList = createTaskListFor($personal, 'Home');
+    $errandsList = createTaskListFor($personal, 'Errands');
+    $workList = createTaskListFor($work, 'Sprint');
+    $workGroup = createTaskListGroupFor($workList, 'Backlog');
+
+    bindMcpScope($personal, canWrite: true);
+
+    // Create a group in the scoped workspace
+    ConaoServer::actingAs($user)
+        ->tool(CreateTaskListGroupTool::class, [
+            'title' => 'Kitchen',
+            'task_list_id' => $homeList->id,
+        ])
+        ->assertOk()
+        ->assertSee('Kitchen')
+        ->assertSee('"task_list_title":"Home"')
+        ->assertSee('"open_tasks_count":0');
+
+    $group = TaskListGroup::forWorkspace($personal)->where('title', 'Kitchen')->firstOrFail();
+    expect($group->user_id)->toBe($user->id)
+        ->and($group->workspace_id)->toBe($personal->id)
+        ->and($group->task_list_id)->toBe($homeList->id);
+
+    // Reject creating a group in another workspace's list or with an invalid title
+    ConaoServer::actingAs($user)
+        ->tool(CreateTaskListGroupTool::class, [
+            'title' => 'Cross workspace',
+            'task_list_id' => $workList->id,
+        ])
+        ->assertHasErrors(["Task list [{$workList->id}] was not found in this workspace."]);
+
+    ConaoServer::actingAs($user)
+        ->tool(CreateTaskListGroupTool::class, [
+            'title' => 'A',
+            'task_list_id' => $homeList->id,
+        ])
+        ->assertHasErrors();
+
+    // Add open and closed tasks to the group
+    $openTask = createTaskFor($personal, 'Clean oven', $group);
+    $closedTask = createTaskFor($personal, 'Buy soap', $group, ['state' => 'closed']);
+
+    // Rename the group without changing its task list
+    ConaoServer::actingAs($user)
+        ->tool(UpdateTaskListGroupTool::class, [
+            'task_list_group_id' => $group->id,
+            'title' => 'Kitchen & Pantry',
+        ])
+        ->assertOk()
+        ->assertSee('Kitchen & Pantry')
+        ->assertSee('"open_tasks_count":1');
+
+    expect($group->fresh()->title)->toBe('Kitchen & Pantry')
+        ->and($group->fresh()->task_list_id)->toBe($homeList->id);
+
+    // Move the group to another task list in the same workspace
+    ConaoServer::actingAs($user)
+        ->tool(UpdateTaskListGroupTool::class, [
+            'task_list_group_id' => $group->id,
+            'task_list_id' => $errandsList->id,
+        ])
+        ->assertOk()
+        ->assertSee('"task_list_title":"Errands"');
+
+    expect($group->fresh()->title)->toBe('Kitchen & Pantry')
+        ->and($group->fresh()->task_list_id)->toBe($errandsList->id);
+
+    ConaoServer::actingAs($user)
+        ->tool(ListTasksTool::class, ['task_list_id' => $errandsList->id])
+        ->assertOk()
+        ->assertSee($openTask->title);
+
+    // Reject moving into another workspace's list or updating another workspace's group
+    ConaoServer::actingAs($user)
+        ->tool(UpdateTaskListGroupTool::class, [
+            'task_list_group_id' => $group->id,
+            'title' => 'Should not change',
+            'task_list_id' => $workList->id,
+        ])
+        ->assertHasErrors(["Task list [{$workList->id}] was not found in this workspace."]);
+
+    expect($group->fresh()->title)->toBe('Kitchen & Pantry')
+        ->and($group->fresh()->task_list_id)->toBe($errandsList->id);
+
+    ConaoServer::actingAs($user)
+        ->tool(UpdateTaskListGroupTool::class, [
+            'task_list_group_id' => $workGroup->id,
+            'title' => 'Hijacked',
+        ])
+        ->assertHasErrors(["Task list group [{$workGroup->id}] was not found in this workspace."]);
+
+    expect($workGroup->fresh()->title)->toBe('Backlog');
+
+    // Reject deleting another workspace's group
+    ConaoServer::actingAs($user)
+        ->tool(DeleteTaskListGroupTool::class, [
+            'task_list_group_id' => $workGroup->id,
+        ])
+        ->assertHasErrors(["Task list group [{$workGroup->id}] was not found in this workspace."]);
+
+    expect($workGroup->fresh())->not->toBeNull();
+
+    // Delete the group and verify its tasks are kept and moved to its parent task list
+    ConaoServer::actingAs($user)
+        ->tool(DeleteTaskListGroupTool::class, [
+            'task_list_group_id' => $group->id,
+        ])
+        ->assertOk()
+        ->assertSee('"deleted":true')
+        ->assertSee("\"task_list_group_id\":{$group->id}")
+        ->assertSee("\"task_list_id\":{$errandsList->id}")
+        ->assertSee('"moved_tasks_count":2');
+
+    expect(TaskListGroup::find($group->id))->toBeNull()
+        ->and($openTask->fresh()->parent_list_type)->toBe(TaskList::class)
+        ->and($openTask->fresh()->parent_list_id)->toBe($errandsList->id)
+        ->and($closedTask->fresh()->parent_list_type)->toBe(TaskList::class)
+        ->and($closedTask->fresh()->parent_list_id)->toBe($errandsList->id);
 });

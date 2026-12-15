@@ -121,7 +121,7 @@
                         <div>
                             <span class="block text-sm font-medium text-neutral-950 dark:text-white">Read &amp; Write</span>
                             <span class="block text-xs text-neutral-600 dark:text-neutral-400">
-                                Also create, edit, move, and complete tasks and checklist items.
+                                Also create, edit, move, and complete tasks and checklist items, and manage groups.
                             </span>
                         </div>
                     </label>

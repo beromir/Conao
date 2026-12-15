@@ -76,6 +76,22 @@ trait InteractsWithWorkspaceScope
         ];
     }
 
+    /**
+     * @return array<string, mixed>
+     */
+    protected function formatTaskListGroup(TaskListGroup $group): array
+    {
+        return [
+            'id' => $group->id,
+            'title' => $group->title,
+            'task_list_id' => $group->task_list_id,
+            'task_list_title' => $group->taskList?->title,
+            'open_tasks_count' => (int) ($group->open_tasks_count ?? $group->openTasks()->count()),
+            'created_at' => $group->created_at?->toIso8601String(),
+            'updated_at' => $group->updated_at?->toIso8601String(),
+        ];
+    }
+
     protected function resolveParentContainer(Workspace $workspace, ?int $taskListId, ?int $taskListGroupId): TaskList|TaskListGroup|Response|null
     {
         if ($taskListId !== null && $taskListGroupId !== null) {
@@ -83,18 +99,28 @@ trait InteractsWithWorkspaceScope
         }
 
         if ($taskListId !== null) {
-            $list = TaskList::forWorkspace($workspace)->find($taskListId);
-
-            return $list ?? Response::error("Task list [{$taskListId}] was not found in this workspace.");
+            return $this->findWorkspaceTaskList($workspace, $taskListId);
         }
 
         if ($taskListGroupId !== null) {
-            $group = TaskListGroup::forWorkspace($workspace)->find($taskListGroupId);
-
-            return $group ?? Response::error("Task list group [{$taskListGroupId}] was not found in this workspace.");
+            return $this->findWorkspaceTaskListGroup($workspace, $taskListGroupId);
         }
 
         return null;
+    }
+
+    protected function findWorkspaceTaskList(Workspace $workspace, int $taskListId): TaskList|Response
+    {
+        $list = TaskList::forWorkspace($workspace)->find($taskListId);
+
+        return $list ?? Response::error("Task list [{$taskListId}] was not found in this workspace.");
+    }
+
+    protected function findWorkspaceTaskListGroup(Workspace $workspace, int $taskListGroupId): TaskListGroup|Response
+    {
+        $group = TaskListGroup::forWorkspace($workspace)->find($taskListGroupId);
+
+        return $group ?? Response::error("Task list group [{$taskListGroupId}] was not found in this workspace.");
     }
 
     protected function findWorkspaceTask(Workspace $workspace, int $taskId): Task|Response
