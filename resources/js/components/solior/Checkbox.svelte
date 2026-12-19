@@ -28,7 +28,7 @@
     <Logo
         aria-hidden="true"
         class={[
-            'pointer-events-none col-start-1 row-start-1 self-center justify-self-center text-white opacity-0 group-has-checked:opacity-100 dark:text-neutral-900',
+            'pointer-events-none relative col-start-1 row-start-1 self-center justify-self-center text-white opacity-0 group-has-checked:opacity-100 dark:text-neutral-900',
             size === 'sm' ? 'w-2.5' : 'w-3',
         ]}
     />
